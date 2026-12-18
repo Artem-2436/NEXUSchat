@@ -1063,8 +1063,8 @@ html[data-theme=light] .notice{background:#fff;border-color:#0002;color:#111}
    CONFIG
 ===================================================== */
 
-const SUPABASE_URL = "https://ifsokgkfatghsxeoqofl.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_WlIcNs2dJz_Se_wJEXM-FA_5IFGi8OL";
+const SUPABASE_URL = "";
+const SUPABASE_ANON_KEY = "";
 
 let db=null;
 let sessionToken=localStorage.getItem("xs_token")||"";
@@ -1798,28 +1798,6 @@ function can(right){
   if(!activeChat||!activeMember||!["group","channel"].includes(activeChat.type))return false;
   return activeMember.role==="owner"||(activeMember.role==="admin"&&activeMember.rights?.[right]===true);
 }
-// Право публикации в канале проверяется отдельно от видимости поля ввода.
-function canPostToChannel(chat=activeChat){
-  if(!chat)return false;
-  if(chat.type!=="channel")return true;
-  if(chat.owner_id===me?.id)return true;
-  return !!activeMember&&(activeMember.role==="owner"||(activeMember.role==="admin"&&activeMember.rights?.post===true));
-}
-async function verifyCanPost(chat=activeChat){
-  if(!chat)return false;
-  if(chat.type!=="channel")return true;
-  // Получаем актуальные права из БД перед каждой публикацией, чтобы не использовать устаревшую роль.
-  const [{data:member,error:memberError},{data:fresh,error:chatError}]=await Promise.all([
-    db.from("xs_members").select("role,rights").eq("chat_id",chat.id).eq("user_id",me.id).maybeSingle(),
-    db.from("xs_chats").select("owner_id,type").eq("id",chat.id).maybeSingle()
-  ]);
-  if(memberError||chatError||!fresh||fresh.type!=="channel"||!member){
-    if(activeChat?.id===chat.id)activeMember=member||null;
-    return false;
-  }
-  if(activeChat?.id===chat.id)activeMember=member;
-  return fresh.owner_id===me.id||member.role==="owner"||(member.role==="admin"&&member.rights?.post===true);
-}
 const canEditInfo=()=>activeChat&&(activeChat.owner_id===me.id&&activeChat.type!=="private"||can("info"));
 async function loadPeople(ids){
   const need=[...new Set(ids)].filter(id=>id&&(!people[id]||Date.now()-people[id].at>30000));
@@ -1931,7 +1909,7 @@ async function refreshChatState(){
   $("chatAvatar").innerHTML=ava(c.avatar_path,c.avatar_emoji);
   const slow=c.type==="group"&&c.slow_seconds?` · ⏱ ${Math.round(c.slow_seconds/60*10)/10} мин`:"";
   $("chatSubtitle").textContent=({channel:"Канал",group:"Группа",bot:"Бот",private:"Личный чат"}[c.type]||"")+slow;
-  $("composerArea").style.display=c.type!=="channel"||canPostToChannel(c)?"block":"none";
+  $("composerArea").style.display=c.type!=="channel"||can("post")?"block":"none";
   updatePin();
 }
 async function syncNow(){
@@ -1971,7 +1949,6 @@ function mediaHTML(m){
   const url=esc(mediaUrl(m.media_path));
   if(m.media_type==="image")return `<img class="media" src="${url}" alt="Фото" loading="lazy" onclick="openViewer('${m.id}')">`;
   if(m.media_type==="video")return `<div class="video-wrap" onclick="openViewer('${m.id}')"><video class="media" data-key="v${m.id}" src="${url}#t=0.1" preload="metadata" muted playsinline></video></div>`;
-  if(m.media_type==="file")return `<a class="file-attachment" href="${url}" target="_blank" rel="noopener" download="${esc(m.media_name||"file")}"><span>📄</span><span><b>${esc(m.media_name||"Файл")}</b><small>Открыть или скачать</small></span><span>↓</span></a>`;
   return `<div class="voice" data-key="a${m.id}" data-len="${Number(m.media_name)||0}"><audio src="${url}" preload="none"></audio><button onclick="toggleVoice(this)" aria-label="Слушать">▶</button>
     <div class="bar" onclick="seekVoice(this,event)"><i></i></div><small>${m.media_name&&Number(m.media_name)?clock(m.media_name):"♪"}</small></div>`;
 }
@@ -2079,13 +2056,9 @@ function replyMessage(id){
 
 /* ---------- файлы ---------- */
 const EXT={"image/jpeg":"jpg","image/png":"png","image/gif":"gif","image/webp":"webp","video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov",
-  "audio/mp4":"m4a","audio/x-m4a":"m4a","audio/mpeg":"mp3","audio/ogg":"ogg","audio/wav":"wav","audio/webm":"webm","audio/aac":"aac",
-  "application/pdf":"pdf","text/plain":"txt","text/csv":"csv","application/zip":"zip","application/x-zip-compressed":"zip",
-  "application/msword":"doc","application/vnd.openxmlformats-officedocument.wordprocessingml.document":"docx",
-  "application/vnd.ms-excel":"xls","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":"xlsx",
-  "application/vnd.ms-powerpoint":"ppt","application/vnd.openxmlformats-officedocument.presentationml.presentation":"pptx"};
-async function upload(blob,filename=""){
-  const type=(blob.type||"").split(";")[0],ext=EXT[type]||String(filename).split(".").pop().toLowerCase();
+  "audio/mp4":"m4a","audio/x-m4a":"m4a","audio/mpeg":"mp3","audio/ogg":"ogg","audio/wav":"wav","audio/webm":"webm","audio/aac":"aac"};
+async function upload(blob){
+  const type=blob.type.split(";")[0],ext=EXT[type];
   if(!ext)throw new Error("Этот формат не поддерживается");
   if(blob.size>25*1024*1024)throw new Error("Файл больше 25 МБ");
   const {data:path,error}=await db.rpc("xs_upload_ticket",{p_ext:ext});
@@ -2109,15 +2082,15 @@ function chooseFile(accept,done){
 }
 let pendingFile=null;
 function attachMedia(){
-  chooseFile("image/*,video/*,audio/*,application/pdf,text/plain,text/csv,application/zip,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation",async file=>{
+  chooseFile("image/*,video/*,audio/*",async file=>{
     try{
-      const kind=({image:"image",video:"video",audio:"audio"})[file.type.split("/")[0]]||"file";
+      const kind=file.type.split("/")[0];
+      if(!["image","video","audio"].includes(kind))throw new Error("Выберите фото, видео или аудио");
       let blob=file;
       if(kind==="image"&&file.type!=="image/gif"&&(file.size>600000||!EXT[file.type]))blob=await shrinkImage(file);
-      if(kind==="file"&&!EXT[file.type]&&!/\.(pdf|txt|csv|zip|doc|docx|xls|xlsx|ppt|pptx)$/i.test(file.name))throw new Error("Этот формат файла пока не поддерживается");
-      pendingFile={blob,kind,name:file.name};
+      pendingFile={blob,kind};
       const url=URL.createObjectURL(blob);
-      showOverlay(`<h2>Отправить ${kind==="file"?"файл":"медиа"}</h2>${kind==="image"?`<img class="preview-media" src="${url}" alt="">`:kind==="video"?`<video class="preview-media" src="${url}" controls playsinline></video>`:kind==="audio"?`<audio class="preview-media" src="${url}" controls></audio>`:`<div class="file-preview">📄 ${esc(file.name)}<small>${(file.size/1024/1024).toFixed(2)} МБ</small></div>`}
+      showOverlay(`<h2>Отправить файл</h2>${kind==="image"?`<img class="preview-media" src="${url}" alt="">`:kind==="video"?`<video class="preview-media" src="${url}" controls playsinline></video>`:`<audio class="preview-media" src="${url}" controls></audio>`}
         <input class="form-input" id="mediaCaption" placeholder="Подпись (необязательно)">
         <button class="form-button" id="mediaSend" onclick="sendPending()">Отправить</button>
         <button class="form-button secondary" onclick="closeOverlay()">Отмена</button>`);
@@ -2126,20 +2099,16 @@ function attachMedia(){
 }
 async function sendPending(){
   if(!pendingFile)return;
-  const {blob,kind,name}=pendingFile,caption=$("mediaCaption").value.trim(),button=$("mediaSend");
+  const {blob,kind}=pendingFile,caption=$("mediaCaption").value.trim(),button=$("mediaSend");
   button.disabled=true;button.textContent="Загрузка…";
-  if(await sendMedia(blob,kind,name||null,caption)){pendingFile=null;closeOverlay()}
+  if(await sendMedia(blob,kind,null,caption)){pendingFile=null;closeOverlay()}
   else if(button.isConnected){button.disabled=false;button.textContent="Отправить"}
 }
 async function sendMedia(blob,kind,name,caption=""){
   const chat=activeChat;if(!chat)return false;
-  if(chat.type==="channel"&&!(await verifyCanPost(chat))){
-    if(activeChat?.id===chat.id)$("composerArea").style.display="none";
-    toast("⛔ У вас нет права публиковать в этом канале");return false;
-  }
   const reply=replyTarget?previewText(replyTarget):null;
   try{
-    const path=await upload(blob,name);
+    const path=await upload(blob);
     const {error}=await db.from("xs_messages").insert({chat_id:chat.id,sender_id:me.id,sender_name:me.display_name||me.username,
       text:caption,media_path:path,media_type:kind,media_name:name,reply_to_text:reply});
     if(error)throw error;
@@ -2151,7 +2120,6 @@ async function sendMedia(blob,kind,name,caption=""){
 const clock=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 async function startRecording(){
   if(recorder||!activeChat||cooldownTimer)return;
-  if(activeChat.type==="channel"&&!(await verifyCanPost(activeChat))){toast("⛔ У вас нет права публиковать в этом канале");return}
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast("Запись недоступна: откройте сайт по https");return}
   const chatId=activeChat.id;
   let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast("Нет доступа к микрофону");return}
@@ -3626,10 +3594,6 @@ renderStudioCommands=function(){
 sendMessage=async function(){
   if(!activeChat||!me||cooldownTimer)return;
   const chat=activeChat,input=$("messageInput"),text=input.value.trim();if(!text)return;
-  if(chat.type==="channel"&&!(await verifyCanPost(chat))){
-    if(activeChat?.id===chat.id)$("composerArea").style.display="none";
-    toast("⛔ Публиковать в этом канале могут только владелец и администраторы с правом публикации");return;
-  }
   if(chat.type==="group"){const v=await moderateGroupMessage(text,chat);if(!v.allowed){toast(v.reason||"Сообщение отклонено ботом-модератором");return}}
   const mod=await nxModerate(chat,text);if(!mod.ok){toast(mod.reason);return}
   const reply=replyTarget?(chat.is_secret?replyTarget.text:previewText(replyTarget)).slice(0,200):null,replyUid=replyTarget?.sender_id||null,effect=selectedEffect||null,id=uuid();
@@ -3983,6 +3947,8 @@ function nbPulls(el,ctx,flowId){
     return nbSub(p.getAttribute("text")||"•",ctx)+"|"+a+"|"+(p.getAttribute("style")||"glass")});
 }
 async function nbSay(ctx,text,btns,whisper){
+  // Последняя точка подстановки: ни один ответ бота не уходит в Supabase с {custom_var}.
+  await nbPre(ctx,String(text??""));text=nbSub(String(text??""),ctx);
   if(whisper){const id=uuid(),created=new Date(now()).toISOString();
     fast.push({id,chat_id:ctx.chat.id,sender_id:null,sender_name:"🤖 "+(ctx.bot.title||"Бот")+" · 👁 Вижу только я",text,is_bot:true,inline_buttons:btns.length?btns:null,created_at:created,status:"sent",fast:true,plain:true,at:Date.now()});paint();return}
   await nxBotSay(ctx.chat,ctx.bot,text,btns);
@@ -3991,7 +3957,8 @@ async function nbEmit(ctx,node,text,flowId){
   const vs=String(text??"").split("||").map(s=>s.trim()).filter(Boolean),pick=vs.length?vs[Math.floor(Math.random()*vs.length)]:"";
   const w=node.getAttribute("whisper"),wh=w==null?ctx.whisper:w==="true";
   const tx=await nxFns(ctx,pick);for(const p of node.children)if(p.tagName==="pull")await nbPre(ctx,p.getAttribute("text"));
-  await nbSay(ctx,nbSub(tx,ctx),nbPulls(node,ctx,flowId),wh);
+  await nbPre(ctx,tx);const finalText=nbSub(tx,ctx);
+  await nbSay(ctx,finalText,nbPulls(node,ctx,flowId),wh);
 }
 async function nbPerm(ctx,key){
   const k=ctx.chat.id+ctx.bot.id;if(!(k in NB.perm)){const {data}=await db.from("xs_chat_bots").select("perms").eq("chat_id",ctx.chat.id).eq("bot_id",ctx.bot.id).maybeSingle();NB.perm[k]=data?.perms||{}}
@@ -4076,7 +4043,11 @@ async function nbGoto(botId,flowId,stepId){
 }
 /* возвращает true, если сообщение обработано NBML-ботом */
 async function nbHandle(chat,bot,text,wasWatch,replyUid=null){
-  const doc=nbDoc(bot);if(!doc)return false;const root=doc.documentElement,prefix=root.getAttribute("prefix")||"/",low=text.trim().toLowerCase(),key=chat.id+":"+me.id+":"+bot.id;
+  const doc=nbDoc(bot),root=doc?.documentElement,prefix=root?.getAttribute("prefix")||"/",low=text.trim().toLowerCase(),key=chat.id+":"+me.id+":"+bot.id;
+  const customCtx=await nbCtx(chat,bot,text.trim(),{});customCtx.key=key;customCtx.replyUid=replyUid||null;
+  const isCommand=/^[\\/!]\\S/.test(text.trim());
+  if(await nxRunCustomHandlers(customCtx,text,isCommand))return true;
+  if(!root)return false;
   const fl=NB.flow[key];
   if(fl&&!/^[\/!]\S/.test(text)){
     const fe=[...root.children].find(e=>e.tagName==="flow"&&e.getAttribute("id")===fl.flow),st=fe&&[...fe.children].find(s=>s.getAttribute("id")===fl.step);
@@ -4112,7 +4083,7 @@ async function nbWatch(chat,bot,text,msgId){
   return false;
 }
 async function nbDispatch(chat,cfg,text,msgId,replyUid=null){
-  const bots=cfg.bots.filter(b=>b.bot_config?.xml);if(!bots.length)return false;
+  const bots=cfg.bots||[];if(!bots.length)return false;
   try{
     for(const b of bots)if(await nbWatch(chat,b,text,msgId))return true;
     for(const b of bots)if(await nbHandle(chat,b,text,false,replyUid))return true;
@@ -4425,12 +4396,14 @@ const NX_SBX={mods:{},cache:{},cur:null},NX_SQL=["top_points","my_points","msg_c
 setInterval(()=>Object.values(NX_SBX.mods).forEach(m=>m.sql=0),60000);
 function nxSbxHTML(code){
   const c=JSON.stringify(String(code)).replace(/</g,"\\u003c");
-  return `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'"><script>(()=>{const T={},F={},V={},P={};let n=0;const post=parent.postMessage.bind(parent);
-const nbml={tag:(k,f)=>{T[String(k)]=f},fn:(k,f)=>{F[String(k)]=f},registerVar:(k,f)=>{if(/^\\w+$/.test(String(k)))V[String(k)]=f},sql:(name,args)=>new Promise((res,rej)=>{const q="q"+(++n);P[q]={res,rej};post({sbx:1,q,name,args},"*")})};
+  return `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'"><script>(()=>{const T={},F={},V={},C={},M=[],P={};let n=0;const post=parent.postMessage.bind(parent);
+const registerVar=(k,f)=>{if(/^\\w+$/.test(String(k))&&typeof f==="function")V[String(k)]=f};
+const nbml={tag:(k,f)=>{T[String(k)]=f},fn:(k,f)=>{F[String(k)]=f},registerVar,sql:(name,args)=>new Promise((res,rej)=>{const q="q"+(++n);P[q]={res,rej};post({sbx:1,q,name,args},"*")})};
+const bot={registerVar,onCommand:(cmd,f)=>{if(typeof f==="function")C[String(cmd||"").toLowerCase().replace(/^\\//,"")]=f},onMessage:f=>{if(typeof f==="function")M.push(f)}};
 addEventListener("message",async e=>{const d=e.data||{};if(d.r){const p=P[d.r];if(p){delete P[d.r];d.err?p.rej(new Error(d.err)):p.res(d.data)}return}
-if(d.call){let out,err;try{out=await (d.kind==="tag"?T:d.kind==="var"?V:F)[d.name](d.kind==="tag"?d.attrs:d.kind==="var"?d.ctx:d.arg,d.ctx)}catch(x){err=String(x&&x.message||x)}post({sbx:1,id:d.id,out,err},"*")}});
-try{(new Function("nbml","nexusSandboxAPI",${c}))(nbml,nbml)}catch(x){}
-post({sbx:1,ready:1,tags:Object.keys(T),fns:Object.keys(F),vars:Object.keys(V)},"*")})();<\/script>`;
+if(d.call){let out,err;try{const fn=d.kind==="tag"?T[d.name]:d.kind==="var"?V[d.name]:d.kind==="fn"?F[d.name]:d.kind==="command"?C[d.name]:d.kind==="message"?M[Number(d.name)]:null;if(typeof fn!=="function")throw new Error("Обработчик не найден");out=await (d.kind==="tag"?fn(d.attrs,d.ctx):d.kind==="var"?fn(d.ctx):d.kind==="message"?fn(d.arg,d.ctx):fn(d.arg,d.ctx))}catch(x){err=String(x&&x.message||x)}post({sbx:1,id:d.id,out,err},"*")}});
+try{(new Function("nbml","nexusSandboxAPI","bot",${c}))(nbml,nbml,bot)}catch(x){}
+post({sbx:1,ready:1,tags:Object.keys(T),fns:Object.keys(F),vars:Object.keys(V),commands:Object.keys(C),messages:M.length},"*")})();<\/script>`;
 }
 function nxSbxLoad(s){
   if(NX_SBX.mods[s.id])return NX_SBX.mods[s.id].p;
@@ -4445,7 +4418,7 @@ function nxSbxCall(mod,kind,name,attrs,arg,ctx){
 }
 addEventListener("message",async e=>{
   const d=e.data;if(!d||d.sbx!==1)return;const mod=Object.values(NX_SBX.mods).find(m=>m.win===e.source);if(!mod)return;
-  if(d.ready){mod.tags=(d.tags||[]).map(String);mod.fns=(d.fns||[]).map(String);
+  if(d.ready){mod.tags=(d.tags||[]).map(String);mod.fns=(d.fns||[]).map(String);mod.commands=(d.commands||[]).map(x=>String(x).toLowerCase());mod.messages=Number(d.messages||0);
     (d.vars||[]).map(String).filter(k=>/^\w+$/.test(k)&&!["user","username","id","args","points","random","sender","tier","is_admin","time","random_user"].includes(k)).forEach(k=>{
       const f=async ctx=>{const r=await nxSbxCall(mod,"var",k,null,null,JSON.parse(JSON.stringify({...ctx.v,chatId:ctx.chat?.id})));return r.err?"":r.out};f.mod=mod;window.nexusCustomVars[k]=f});
     mod.ready?.();return}
@@ -4461,6 +4434,26 @@ async function nxModsFor(chat,bot){
   try{const {data}=await db.from("xs_bot_custom_scripts").select("id,bot_id,scope,code").eq("status","approved").or("scope.eq.global,bot_id.eq."+bot.id);
     list=(data||[]).filter(s=>s.scope==="global"||s.bot_id===bot.id)}catch(e){}
   const m=(await Promise.all(list.map(nxSbxLoad))).filter(x=>x&&NX_SBX.mods[x.id]);NX_SBX.cache[k]={t:Date.now(),m};return m;
+}
+async function nxRunCustomHandlers(ctx,text,isCommand){
+  const mods=ctx.mods||[],raw=String(text||""),cmd=raw.trim().replace(/^\//,"").split(/\s+/)[0].toLowerCase();
+  for(const mod of mods){
+    if(!NX_SBX.mods[mod.id])continue;
+    NX_SBX.cur={chat:ctx.chat,bot:ctx.bot};
+    const matching=(mod.commands||[]).filter(c=>c===cmd);
+    for(const name of matching){
+      const r=await nxSbxCall(mod,"command",name,null,raw,JSON.parse(JSON.stringify({...ctx.v,text:raw,command:cmd,chatId:ctx.chat?.id})));
+      if(r.err){console.warn("NEXUS bot.onCommand",r.err);continue}
+      if(r.out!=null){const o=typeof r.out==="object"?r.out:{say:String(r.out)};if(o.say!=null)await nbSay(ctx,await nxFns(ctx,String(o.say)),(Array.isArray(o.buttons)?o.buttons:[]).slice(0,8),!!o.whisper)}
+      return true;
+    }
+    if(!isCommand)for(let i=0;i<(mod.messages||0);i++){
+      const r=await nxSbxCall(mod,"message",String(i),null,raw,JSON.parse(JSON.stringify({...ctx.v,text:raw,chatId:ctx.chat?.id})));
+      if(r.err){console.warn("NEXUS bot.onMessage",r.err);continue}
+      if(r.out!=null){const o=typeof r.out==="object"?r.out:{say:String(r.out)};if(o.say!=null)await nbSay(ctx,await nxFns(ctx,String(o.say)),(Array.isArray(o.buttons)?o.buttons:[]).slice(0,8),!!o.whisper)}
+    }
+  }
+  return false;
 }
 async function nxRunTag(ctx,tag,n,flowId){
   const mod=ctx.mods.find(m=>m.tags.includes(tag));if(!mod||!NX_SBX.mods[mod.id])return;
@@ -4539,97 +4532,5 @@ async function nxCustomDraw(botId,pn){
   }
 </script>
 <!-- Xcortex SW registration -->
-
-<style id="nx-fixed-composer-and-attachment-menu">
-/* Поле ввода закреплено у нижнего края видимой области экрана. */
-#app .chat-screen{overflow:hidden;min-height:0;}
-#app .chat-screen .composer-area{
-  position:fixed!important;left:0!important;right:0!important;bottom:calc(var(--nx-visual-bottom,0px) + env(safe-area-inset-bottom,0px))!important;
-  width:100%!important;z-index:35!important;flex:none!important;margin:0!important;
-  padding:9px 10px calc(9px + env(safe-area-inset-bottom,0px))!important;
-  transform:none!important;transition:none!important;
-  will-change:auto!important;
-}
-#app .chat-screen .message-list{padding-bottom:calc(var(--nx-composer-height,128px) + 18px)!important;}
-#app .composer-row{align-items:center!important;}
-#app .composer-input{max-height:112px;}
-#app .file-preview{display:flex;align-items:center;gap:12px;padding:18px;border-radius:14px;background:var(--nx-fill);margin:10px 0;overflow-wrap:anywhere}
-#app .file-preview small{margin-left:auto;color:var(--muted);white-space:nowrap}
-#app .file-attachment{display:flex;align-items:center;gap:10px;max-width:min(280px,70vw);padding:11px 13px;border-radius:14px;background:var(--nx-fill);color:inherit;text-decoration:none}
-#app .file-attachment>span:first-child{font-size:26px}
-#app .file-attachment>span:nth-child(2){display:grid;min-width:0;gap:3px}
-#app .file-attachment b{font-size:13px;overflow-wrap:anywhere}
-#app .file-attachment small{font-size:11px;color:var(--muted)}
-#app .attach-menu{display:grid;gap:8px;margin-top:12px}
-#app .attach-menu .menu-option{display:flex;align-items:center;gap:12px;min-height:52px}
-#app .attach-menu .menu-option .am-icon{width:34px;text-align:center;font-size:23px}
-@media(prefers-reduced-motion:reduce){#app .chat-screen .composer-area{transition:none!important}}
-</style>
-<script id="nx-attachment-menu-and-stable-composer">
-(()=>{
-  const app=document.getElementById("app"),composer=document.getElementById("composerArea"),list=document.getElementById("messageList"),row=document.querySelector("#composerArea .composer-row");
-  if(!app||!composer||!row)return;
-  // Измеряем фактическую высоту панели (включая reply/запись), чтобы история не уходила под неё.
-  const measure=()=>{const h=Math.ceil(composer.getBoundingClientRect().height);app.style.setProperty("--nx-composer-height",h+"px")};
-  if("ResizeObserver" in window){const ro=new ResizeObserver(measure);ro.observe(composer)}
-  window.addEventListener("resize",measure,{passive:true});
-  if(window.visualViewport){
-    const vv=window.visualViewport;
-    const syncViewport=()=>{const bottom=Math.max(0,window.innerHeight-(vv.height+vv.offsetTop));app.style.setProperty("--nx-visual-bottom",bottom+"px");measure()};
-    vv.addEventListener("resize",syncViewport,{passive:true});vv.addEventListener("scroll",syncViewport,{passive:true});syncViewport();
-  }
-  requestAnimationFrame(measure);setTimeout(measure,250);
-  // Убираем отдельные кнопки записи и игр: все действия доступны из скрепки.
-  const mic=row.querySelector('[onclick="startRecording()"]');if(mic)mic.remove();
-  const extra=row.querySelector('button[onclick="showGames()"]');if(extra)extra.remove();
-  const clip=row.querySelector('[onclick="attachMedia()"]');
-  if(clip){clip.setAttribute("onclick","openAttachmentMenu()");clip.setAttribute("aria-label","Вложения, голосовые, видеокружки и игры");clip.title="Вложения";}
-  window.openAttachmentMenu=function(){
-    if(!activeChat)return;
-    showOverlay(`<h2>📎 Вложения</h2><div class="attach-menu">
-      <button class="menu-option" onclick="closeOverlay();setTimeout(attachMedia,80)"><span class="am-icon">🗂️</span><span>Фото, видео и файлы</span></button>
-      <button class="menu-option" onclick="closeOverlay();setTimeout(startRecording,100)"><span class="am-icon">🎤</span><span>Записать голосовое</span></button>
-      <button class="menu-option" onclick="closeOverlay();setTimeout(()=>recordCircle(10,b=>sendMedia(b,'video','circle'),false),150)"><span class="am-icon">🎥</span><span>Записать видеокружок</span></button>
-      <button class="menu-option" onclick="closeOverlay();setTimeout(showGames,100)"><span class="am-icon">🎮</span><span>Мини-игры</span></button>
-    </div><button class="form-button secondary" onclick="closeOverlay()">Закрыть</button>`);
-  };
-})();
-</script>
-
 </body>
 </html>
-
-<style id="nx-desktop-layout-repair">
-/* Desktop/tablet: keep the chat list and navigation in the left column;
-   show the conversation pane only after a chat is selected. */
-@media (min-width:700px){
-  #app{display:flex!important;flex-direction:row!important;align-items:stretch!important;}
-  #app > #homeScreen{
-    display:flex!important;position:relative!important;inset:auto!important;
-    flex:0 0 clamp(300px,32vw,410px)!important;width:clamp(300px,32vw,410px)!important;
-    height:100%!important;min-width:0!important;overflow:hidden!important;
-    border-right:1px solid var(--border)!important;padding-bottom:88px!important;
-  }
-  #app > #homeScreen.hidden{display:flex!important;}
-  #app > #chatScreen{
-    position:relative!important;inset:auto!important;flex:1 1 0!important;
-    width:auto!important;height:100%!important;min-width:0!important;
-    overflow:hidden!important;display:flex!important;flex-direction:column!important;
-  }
-  #app > #chatScreen.hidden{display:none!important;}
-  #app > #homeScreen .bottom-nav{
-    position:absolute!important;left:14px!important;right:14px!important;
-    top:auto!important;bottom:12px!important;width:auto!important;
-  }
-  #app > #chatScreen .composer-area{
-    position:absolute!important;left:0!important;right:0!important;bottom:0!important;
-    width:100%!important;z-index:35!important;
-    padding-bottom:12px!important;
-  }
-  #app > #chatScreen .message-list{min-height:0!important;flex:1 1 auto!important;}
-  #app > #chatScreen .chat-top{flex:none!important;}
-}
-@media (max-width:699px){
-  #app > #chatScreen.hidden{display:none!important;}
-}
-</style>
