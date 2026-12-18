@@ -896,6 +896,25 @@ html[data-theme=light] .notice{background:#fff;border-color:#0002;color:#111}
 </style>
 
   
+<style id="nx-fixed-bottom-nav-fix">
+/* Аккаунт может переключаться через reload: нижняя панель всегда привязана к окну,
+   а не к анимируемому контейнеру экрана. */
+@keyframes nxScreenFadeOnly { from { opacity: 0; } to { opacity: 1; } }
+#app .screen {
+  animation: nxScreenFadeOnly .24s ease both !important;
+  transform: none !important;
+}
+#app .bottom-nav {
+  position: fixed !important;
+  top: auto !important;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 8px) !important;
+  left: 10px !important;
+  right: 10px !important;
+  width: auto !important;
+  margin: 0 !important;
+  z-index: 100 !important;
+}
+</style>
 
   <!-- [Xcortex AppPacker v2.4.1 Auto-Injected Meta] -->
   <meta name="description" content="Сверхбыстрый веб-мессенджер нового поколения на протоколе XProto v1 с поддержкой ботов и жидкого стекла.">
@@ -1044,8 +1063,8 @@ html[data-theme=light] .notice{background:#fff;border-color:#0002;color:#111}
    CONFIG
 ===================================================== */
 
-const SUPABASE_URL = "https://ifsokgkfatghsxeoqofl.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_WlIcNs2dJz_Se_wJEXM-FA_5IFGi8OL";
+const SUPABASE_URL = "";
+const SUPABASE_ANON_KEY = "";
 
 let db=null;
 let sessionToken=localStorage.getItem("xs_token")||"";
