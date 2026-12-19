@@ -1063,8 +1063,8 @@ html[data-theme=light] .notice{background:#fff;border-color:#0002;color:#111}
    CONFIG
 ===================================================== */
 
-const SUPABASE_URL = "https://ifsokgkfatghsxeoqofl.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_WlIcNs2dJz_Se_wJEXM-FA_5IFGi8OL";
+const SUPABASE_URL = "";
+const SUPABASE_ANON_KEY = "";
 
 let db=null;
 let sessionToken=localStorage.getItem("xs_token")||"";
@@ -3447,6 +3447,8 @@ async function nxLoadCfg(chatId,force){
   if(b.error&&!nxWarnedSql){nxWarnedSql=true;console.warn("NEXUS: примени SQL для ботов (xs_chat_bots / xs_mod_*)",b.error.message)}
   if(b.data?.length){const {data}=await db.from("xs_chats").select("*").in("id",b.data.map(x=>x.bot_id));out.bots=data||[]}
   out.rules=r.data?.rules||{};if(m.data?.until)out.mutes[me.id]=m.data.until;
+  if(force)for(const b of out.bots)delete NX_SBX.cache[chatId+b.id];
+  if(out.bots.length)await Promise.all(out.bots.map(b=>nxModsFor({id:chatId},b).catch(()=>{}))); // автозагрузка одобренных скриптов группы
   nxCfg[chatId]=out;return out;
 }
 async function nxBotSay(chat,bot,text,buttons=[]){
@@ -3463,6 +3465,7 @@ async function nxBotCommand(chat,text,msgId,replyUid=null){
   if(!["group","channel"].includes(chat.type))return;
   const cfg=await nxLoadCfg(chat.id);if(!cfg.bots.length)return;
   if(await nbDispatch(chat,cfg,text,msgId,replyUid))return; // NBML v2; replyUid сохранён до cancelReply()
+  try{if(await nxModDispatch(chat,cfg,text,replyUid))return}catch(e){console.warn("NX module",e)} // bot.onCommand / bot.onMessage из одобренных скриптов
   if(!/^[\/!]\S/.test(text))return;
   XP.send(chat.id,5,{k:"bot_cmd",text:text.slice(0,200),from:me.id,msg:msgId}); // 0x05
   const token=text.trim().split(/\s+/)[0].toLowerCase();
@@ -3474,6 +3477,7 @@ async function nxBotCommand(chat,text,msgId,replyUid=null){
     nzLog(chat.id,bot.id,"cmd",token);
     const variants=String(resp).split("|").map(x=>x.trim()).filter(Boolean);
     resp=(variants.length?variants[Math.floor(Math.random()*variants.length)]:String(resp)).replace(/\{(user_name|time|random|random_1_100)\}/g,(_,k)=>vars[k]);
+    resp=await nxApplyVars(await nbCtx(chat,bot,""),resp);
     await nxBotSay(chat,bot,resp,found?.buttons||[]);return;
   }
 }
@@ -3982,7 +3986,18 @@ function nbPulls(el,ctx,flowId){
     let a=p.getAttribute("action")||"",g=p.getAttribute("goto");if(g)a="goto:"+ctx.bot.id+":"+(flowId||"*")+":"+g;
     return nbSub(p.getAttribute("text")||"•",ctx)+"|"+a+"|"+(p.getAttribute("style")||"glass")});
 }
+async function nxApplyVars(ctx,text){ // финальная подстановка {ключ} -> fn(ctx) для всех nexusCustomVars
+  text=String(text??"");if(!text.includes("{"))return text;ctx.v=ctx.v||{};
+  for(const [k,f] of Object.entries(window.nexusCustomVars||{})){
+    if(typeof f!=="function"||!text.includes("{"+k+"}"))continue;
+    if(f.mod&&!(ctx.mods||[]).includes(f.mod))continue;
+    let r="";try{r=await f(ctx)}catch(e){}
+    text=text.split("{"+k+"}").join(r==null?"":String(r).slice(0,500));
+  }
+  return text;
+}
 async function nbSay(ctx,text,btns,whisper){
+  text=await nxApplyVars(ctx,text);
   if(whisper){const id=uuid(),created=new Date(now()).toISOString();
     fast.push({id,chat_id:ctx.chat.id,sender_id:null,sender_name:"🤖 "+(ctx.bot.title||"Бот")+" · 👁 Вижу только я",text,is_bot:true,inline_buttons:btns.length?btns:null,created_at:created,status:"sent",fast:true,plain:true,at:Date.now()});paint();return}
   await nxBotSay(ctx.chat,ctx.bot,text,btns);
@@ -4425,17 +4440,17 @@ const NX_SBX={mods:{},cache:{},cur:null},NX_SQL=["top_points","my_points","msg_c
 setInterval(()=>Object.values(NX_SBX.mods).forEach(m=>m.sql=0),60000);
 function nxSbxHTML(code){
   const c=JSON.stringify(String(code)).replace(/</g,"\\u003c");
-  return `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'"><script>(()=>{const T={},F={},V={},P={};let n=0;const post=parent.postMessage.bind(parent);
-const nbml={tag:(k,f)=>{T[String(k)]=f},fn:(k,f)=>{F[String(k)]=f},registerVar:(k,f)=>{if(/^\\w+$/.test(String(k)))V[String(k)]=f},sql:(name,args)=>new Promise((res,rej)=>{const q="q"+(++n);P[q]={res,rej};post({sbx:1,q,name,args},"*")})};
+  return `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'"><script>(()=>{const T={},F={},V={},P={},C={},M=[];let n=0;const post=parent.postMessage.bind(parent);
+const nbml={tag:(k,f)=>{T[String(k)]=f},fn:(k,f)=>{F[String(k)]=f},registerVar:(k,f)=>{if(/^\\w+$/.test(String(k))&&typeof f==="function")V[String(k)]=f},onCommand:(k,f)=>{if(typeof f==="function")C[String(k).replace(/^[\\/!]/,"").toLowerCase()]=f},onMessage:f=>{if(typeof f==="function")M.push(f)},sql:(name,args)=>new Promise((res,rej)=>{const q="q"+(++n);P[q]={res,rej};post({sbx:1,q,name,args},"*")})};
 addEventListener("message",async e=>{const d=e.data||{};if(d.r){const p=P[d.r];if(p){delete P[d.r];d.err?p.rej(new Error(d.err)):p.res(d.data)}return}
-if(d.call){let out,err;try{out=await (d.kind==="tag"?T:d.kind==="var"?V:F)[d.name](d.kind==="tag"?d.attrs:d.kind==="var"?d.ctx:d.arg,d.ctx)}catch(x){err=String(x&&x.message||x)}post({sbx:1,id:d.id,out,err},"*")}});
-try{(new Function("nbml","nexusSandboxAPI",${c}))(nbml,nbml)}catch(x){}
-post({sbx:1,ready:1,tags:Object.keys(T),fns:Object.keys(F),vars:Object.keys(V)},"*")})();<\/script>`;
+if(d.call){let out,err;try{if(d.kind==="msg"){for(const f of M){const r=await f(d.ctx,d.arg);if(r!=null){out=r;break}}}else{const tb={tag:T,var:V,fn:F,cmd:C}[d.kind];out=await tb[d.name](d.kind==="tag"?d.attrs:(d.kind==="var"||d.kind==="cmd")?d.ctx:d.arg,d.kind==="cmd"?d.arg:d.ctx)}}catch(x){err=String(x&&x.message||x)}post({sbx:1,id:d.id,out,err},"*")}});
+try{(new Function("nbml","nexusSandboxAPI","bot",${c}))(nbml,nbml,nbml)}catch(x){post({sbx:1,jserr:String(x&&x.message||x)},"*")}
+post({sbx:1,ready:1,tags:Object.keys(T),fns:Object.keys(F),vars:Object.keys(V),cmds:Object.keys(C),msg:M.length},"*")})();<\/script>`;
 }
 function nxSbxLoad(s){
   if(NX_SBX.mods[s.id])return NX_SBX.mods[s.id].p;
   const fr=document.createElement("iframe");fr.setAttribute("sandbox","allow-scripts");fr.style.display="none";fr.srcdoc=nxSbxHTML(s.code);
-  const mod={id:s.id,bot:s.bot_id,scope:s.scope,tags:[],fns:[],pend:{},sql:0,fr};
+  const mod={id:s.id,bot:s.bot_id,scope:s.scope,tags:[],fns:[],cmds:[],msg:0,pend:{},sql:0,fr};
   mod.p=new Promise(res=>{mod.ready=()=>res(mod);setTimeout(()=>res(mod),2500)});
   NX_SBX.mods[s.id]=mod;document.body.append(fr);mod.win=fr.contentWindow;return mod.p;
 }
@@ -4445,7 +4460,8 @@ function nxSbxCall(mod,kind,name,attrs,arg,ctx){
 }
 addEventListener("message",async e=>{
   const d=e.data;if(!d||d.sbx!==1)return;const mod=Object.values(NX_SBX.mods).find(m=>m.win===e.source);if(!mod)return;
-  if(d.ready){mod.tags=(d.tags||[]).map(String);mod.fns=(d.fns||[]).map(String);
+  if(d.jserr){console.warn("NEXUS custom script",mod.id,d.jserr);return}
+  if(d.ready){mod.cmds=(d.cmds||[]).map(String);mod.msg=+d.msg||0;mod.tags=(d.tags||[]).map(String);mod.fns=(d.fns||[]).map(String);
     (d.vars||[]).map(String).filter(k=>/^\w+$/.test(k)&&!["user","username","id","args","points","random","sender","tier","is_admin","time","random_user"].includes(k)).forEach(k=>{
       const f=async ctx=>{const r=await nxSbxCall(mod,"var",k,null,null,JSON.parse(JSON.stringify({...ctx.v,chatId:ctx.chat?.id})));return r.err?"":r.out};f.mod=mod;window.nexusCustomVars[k]=f});
     mod.ready?.();return}
@@ -4468,7 +4484,10 @@ async function nxRunTag(ctx,tag,n,flowId){
   NX_SBX.cur={chat:ctx.chat,bot:ctx.bot};
   const r=await nxSbxCall(mod,"tag",tag,attrs,null,JSON.parse(JSON.stringify(ctx.v)));
   if(r.err){await nbSay(ctx,"⚠️ Модуль: "+r.err,[],true);return}
-  let o=r.out;if(o==null)return;if(typeof o!=="object")o={say:String(o)};
+  await nxApplyOut(ctx,r.out);
+}
+async function nxApplyOut(ctx,o){
+  if(o==null)return;if(typeof o!=="object")o={say:String(o)};
   if(o.set&&typeof o.set==="object")for(const [k,v] of Object.entries(o.set))if(/^\w+$/.test(k)&&["string","number","boolean"].includes(typeof v))ctx.v[k]=v;
   if(Array.isArray(o.actions))for(const ac of o.actions.slice(0,5)){ // действия проходят те же проверки прав, что и встроенные теги
     if(!["mute","unmute","ban","unban","kick","admin","unadmin"].includes(ac?.type))continue;
@@ -4477,6 +4496,20 @@ async function nxRunTag(ctx,tag,n,flowId){
     await nbAct(ctx,ac.type,nd);
   }
   if(o.say!=null)await nbSay(ctx,nbSub(String(o.say).slice(0,1000),ctx),(Array.isArray(o.buttons)?o.buttons:[]).slice(0,8).map(x=>String(x).slice(0,120)),!!o.whisper);
+}
+async function nxModDispatch(chat,cfg,text,replyUid){
+  const m=text.trim().match(/^[\/!](\S+)\s*([\s\S]*)$/),name=m?m[1].toLowerCase().replace(/@\w+$/,""):"",args=m?m[2]:"";
+  for(const bot of cfg.bots){
+    const mods=(await nxModsFor(chat,bot)).filter(x=>NX_SBX.mods[x.id]);
+    const hm=name&&mods.find(x=>x.cmds.includes(name)),mm=mods.filter(x=>x.msg);
+    if(!hm&&!mm.length)continue;
+    const ctx=await nbCtx(chat,bot,args,{text,command:name});ctx.replyUid=replyUid||null;NX_SBX.cur={chat,bot};
+    const jv=()=>JSON.parse(JSON.stringify({...ctx.v,chatId:chat.id}));
+    if(hm){nzLog(chat.id,bot.id,"cmd","/"+name);const r=await nxSbxCall(hm,"cmd",name,null,args,jv());
+      if(r.err)await nbSay(ctx,"⚠️ Модуль: "+r.err,[],true);else await nxApplyOut(ctx,r.out);return true}
+    for(const x of mm){const r=await nxSbxCall(x,"msg","",null,text,jv());if(!r.err&&r.out!=null){await nxApplyOut(ctx,r.out);return true}}
+  }
+  return false;
 }
 async function nxFns(ctx,s){
   await nbPre(ctx,s);
@@ -4525,6 +4558,7 @@ async function nxCustomDraw(botId,pn){
   const inp=$("messageInput");if(!inp)return;
   inp.addEventListener("input",()=>{if(activeChat)lsSet("nx_d_"+activeChat.id,inp.value)});
   const bo=openChat;openChat=async function(...a){const r=await bo(...a);
+    if(activeChat&&["group","channel"].includes(activeChat.type))nxLoadCfg(activeChat.id).catch(()=>{});
     if(activeChat&&!inp.value){const d=lsGet("nx_d_"+activeChat.id);if(d){inp.value=d;inp.dispatchEvent(new Event("input"))}}return r};
   const bs=sendMessage;sendMessage=async function(){const id=activeChat?.id;const r=await bs.apply(this,arguments);if(id&&!inp.value)lsSet("nx_d_"+id,"");return r};
 })();
