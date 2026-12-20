@@ -916,13 +916,13 @@ html[data-theme=light] .notice{background:#fff;border-color:#0002;color:#111}
 }
 </style>
 
-  <!-- [Xcortex AppPacker v2.7.0 Auto-Injected Meta] -->
+  <!-- [Xcortex AppPacker v2.7.0.9 Auto-Injected Meta] -->
   <meta name="description" content="Сверхбыстрый веб-мессенджер нового поколения на протоколе XProto v1 с поддержкой ботов и жидкого стекла.">
   <meta name="keywords" content="NEXUS chat, XProto, Xcortex, мессенджер, веб-приложение, AI">
   <meta name="author" content="Xcortex Lab">
   <meta name="theme-color" content="#050507">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="NEXUS chat (v2.7.0)">
+  <meta property="og:title" content="NEXUS chat (v2.7.0.9)">
   <meta property="og:description" content="Сверхбыстрый веб-мессенджер нового поколения на протоколе XProto v1 с поддержкой ботов и жидкого стекла.">
   <meta property="og:image" content="./demo-banner-og.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -1063,8 +1063,8 @@ html[data-theme=light] .notice{background:#fff;border-color:#0002;color:#111}
    CONFIG
 ===================================================== */
 
-const SUPABASE_URL = "https://ifsokgkfatghsxeoqofl.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_WlIcNs2dJz_Se_wJEXM-FA_5IFGi8OL";
+const SUPABASE_URL = "";
+const SUPABASE_ANON_KEY = "";
 
 let db=null;
 let sessionToken=localStorage.getItem("xs_token")||"";
@@ -5620,6 +5620,117 @@ showMember=function(uid){
 /* ---------- запуск ---------- */
 hookDb();fetchState();
 if(me)loadPrefs();
+})();
+</script>
+<script id="nxPushModule">
+/* ===== NEXUS chat: фоновые Web Push уведомления (клиент) ===== */
+(()=>{
+"use strict";
+// ВСТАВЬТЕ публичный VAPID-ключ (из `npx web-push generate-vapid-keys`). Приватный сюда НЕ класть!
+const VAPID_PUBLIC_KEY="";
+const vapid=()=>VAPID_PUBLIC_KEY||lsGet("nx_vapid","");
+const supported=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const b64ToU8=s=>{const p="=".repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+const sameKey=(sub,key)=>{try{const a=new Uint8Array(sub.options.applicationServerKey),b=b64ToU8(key);return a.length===b.length&&a.every((v,i)=>v===b[i])}catch(e){return true}};
+
+async function swReady(){
+  let reg=await navigator.serviceWorker.getRegistration();
+  if(!reg)reg=await navigator.serviceWorker.register("./sw.js");
+  return Promise.race([navigator.serviceWorker.ready,new Promise((_,rej)=>setTimeout(()=>rej(new Error("Service Worker не запустился")),8000))]);
+}
+async function saveSub(sub){
+  const j=sub.toJSON();
+  const {error}=await db.rpc("nx8_push_save",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_user_agent:navigator.userAgent});
+  if(error)throw error;
+}
+async function currentSub(){try{const reg=await swReady();return await reg.pushManager.getSubscription()}catch(e){return null}}
+
+async function subscribeToNexusPush(){
+  if(!supported()){toast(/iPhone|iPad/.test(navigator.userAgent)?"На iPhone добавьте NEXUS на экран «Домой» (iOS 16.4+) и откройте оттуда":"Браузер не поддерживает Web Push");return false}
+  if(!me){toast("Сначала войдите в аккаунт");return false}
+  const key=vapid();
+  if(!key){toast("Не задан VAPID_PUBLIC_KEY в index.html");return false}
+  try{
+    let perm=Notification.permission;
+    if(perm==="default")perm=await Notification.requestPermission();
+    if(perm!=="granted"){toast(perm==="denied"?"Уведомления заблокированы в настройках браузера":"Разрешение не выдано");refreshUI();return false}
+    const reg=await swReady();
+    let sub=await reg.pushManager.getSubscription();
+    if(sub&&!sameKey(sub,key)){await sub.unsubscribe();sub=null}
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(key)});
+    await saveSub(sub);
+    lsSet("nx_push","1");lsSet("nx_notif","1");
+    toast("Фоновые уведомления включены ✅");refreshUI();
+    return true;
+  }catch(e){
+    console.error("push subscribe",e);
+    toast(/function|does not exist|schema cache/i.test(e.message||"")?"Выполните SQL push_subscriptions.sql":"Не удалось включить: "+(e.message||e));
+    refreshUI();return false;
+  }
+}
+async function unsubscribeNexusPush(){
+  try{
+    const sub=await currentSub();
+    if(sub){try{await db.rpc("nx8_push_remove",{p_endpoint:sub.endpoint})}catch(e){}await sub.unsubscribe()}
+  }catch(e){}
+  lsSet("nx_push","0");toast("Фоновые уведомления выключены");refreshUI();
+}
+window.subscribeToNexusPush=subscribeToNexusPush;
+window.unsubscribeNexusPush=unsubscribeNexusPush;
+window.nxPushToggle=async()=>{lsGet("nx_push","0")==="1"&&nxPushOn?await unsubscribeNexusPush():await subscribeToNexusPush()};
+let nxPushOn=false;
+
+async function refreshUI(){
+  const sub=supported()&&Notification.permission==="granted"?await currentSub():null;
+  nxPushOn=!!sub&&lsGet("nx_push","0")==="1";
+  const s=$("nxPushStatus"),b=$("nxPushBtn");
+  if(s)s.textContent=!supported()?"Не поддерживается":nxPushOn?"Включены ✅":Notification.permission==="denied"?"Заблокированы ❌":"Выключены";
+  if(b)b.textContent=nxPushOn?"🔕 Выключить фоновые уведомления":"📲 Включить фоновые уведомления";
+}
+// кнопка в «Настройки → Уведомления и звук»
+const baseSettings=nxRenderSettings;
+nxRenderSettings=function(){
+  const r=baseSettings.apply(this,arguments);
+  const card=$("nxTglNotif")?.closest(".nx-card");
+  if(card&&!$("nxPushRow")){
+    card.insertAdjacentHTML("beforeend",`<div id="nxPushRow"><div class="nx-row">Фоновые push<span class="nx-status" id="nxPushStatus"></span></div>
+      <button class="nx-btn" id="nxPushBtn" type="button" onclick="nxPushToggle()">📲 Включить фоновые уведомления</button>
+      <p class="nx-hint">Сообщения будут приходить на телефон, даже когда приложение закрыто. На iPhone работает только из установленного на экран «Домой» приложения (iOS 16.4+).</p></div>`);
+  }
+  refreshUI();return r;
+};
+
+// тихо обновляем подписку при входе
+async function resync(){
+  if(!me||!supported()||lsGet("nx_push","0")!=="1"||Notification.permission!=="granted"||!vapid())return;
+  try{
+    const reg=await swReady();let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(vapid())});
+    await saveSub(sub);
+  }catch(e){console.warn("push resync",e)}
+}
+// открыть чат по клику на уведомление
+function openFromPush(id){
+  if(!id)return;
+  let n=0;const t=setInterval(()=>{
+    if(typeof chats!=="undefined"&&chats.some(c=>c.id===id)){clearInterval(t);try{closeOverlay()}catch(e){}openChat(id)}
+    else if(++n>40)clearInterval(t);
+  },250);
+}
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.addEventListener("message",e=>{
+    if(e.data?.type==="nx-open-chat")openFromPush(e.data.chat_id);
+    if(e.data?.type==="nx-push-resubscribe")resync();
+  });
+}
+const baseLogin=loginSuccess;
+loginSuccess=async function(){
+  const r=await baseLogin.apply(this,arguments);
+  resync();
+  try{const u=new URL(location.href),c=u.searchParams.get("chat");if(c){u.searchParams.delete("chat");history.replaceState(null,"",u.pathname+u.search+u.hash);openFromPush(c)}}catch(e){}
+  return r;
+};
+if(me)resync();
 })();
 </script>
 </body>
