@@ -73,8 +73,14 @@ self.addEventListener("push", (event) => {
     data: { chat_id: d.chat_id || null, message_id: d.message_id || null, url: d.url || "./" },
     actions: [{ action: "open", title: "Открыть" }],
   };
-  // Браузеры (особенно iOS) требуют показывать уведомление на каждый push
-  event.waitUntil(self.registration.showNotification(title, options));
+  event.waitUntil((async () => {
+    // Приложение открыто и на экране — сообщение уже показано внутри мессенджера
+    // (в том числе в открытом чате), системное уведомление не нужно.
+    const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const inForeground = wins.some((c) => c.visibilityState === "visible" && c.focused !== false);
+    if (inForeground) return;
+    await self.registration.showNotification(title, options);
+  })());
 });
 
 self.addEventListener("notificationclick", (event) => {
