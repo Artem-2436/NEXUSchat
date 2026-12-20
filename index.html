@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<!-- NEXUS chat v2.6.4 -->
+<!-- NEXUS chat v2.7.0 -->
 <title>NEXUS chat</title>
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -916,13 +916,13 @@ html[data-theme=light] .notice{background:#fff;border-color:#0002;color:#111}
 }
 </style>
 
-  <!-- [Xcortex AppPacker v2.6.4 Auto-Injected Meta] -->
+  <!-- [Xcortex AppPacker v2.7.0 Auto-Injected Meta] -->
   <meta name="description" content="Сверхбыстрый веб-мессенджер нового поколения на протоколе XProto v1 с поддержкой ботов и жидкого стекла.">
   <meta name="keywords" content="NEXUS chat, XProto, Xcortex, мессенджер, веб-приложение, AI">
   <meta name="author" content="Xcortex Lab">
   <meta name="theme-color" content="#050507">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="NEXUS chat (v2.6.4)">
+  <meta property="og:title" content="NEXUS chat (v2.7.0)">
   <meta property="og:description" content="Сверхбыстрый веб-мессенджер нового поколения на протоколе XProto v1 с поддержкой ботов и жидкого стекла.">
   <meta property="og:image" content="./demo-banner-og.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -947,7 +947,7 @@ html[data-theme=light] .notice{background:#fff;border-color:#0002;color:#111}
 <section class="screen" id="homeScreen">
   <header class="main-header">
     <div class="brand-avatar">N</div>
-    <div class="brand"><span>NEXUS</span><small>v2.6.4</small></div>
+    <div class="brand"><span>NEXUS</span><small>v2.7.0</small></div>
     <button class="header-action" onclick="openSearch()" aria-label="Поиск">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
         <circle cx="10.8" cy="10.8" r="7.5"/>
@@ -1063,8 +1063,8 @@ html[data-theme=light] .notice{background:#fff;border-color:#0002;color:#111}
    CONFIG
 ===================================================== */
 
-const SUPABASE_URL = "https://ifsokgkfatghsxeoqofl.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_WlIcNs2dJz_Se_wJEXM-FA_5IFGi8OL";
+const SUPABASE_URL = "";
+const SUPABASE_ANON_KEY = "";
 
 let db=null;
 let sessionToken=localStorage.getItem("xs_token")||"";
@@ -2687,10 +2687,10 @@ async function openStory(id){
   el.innerHTML=`<div class="line"><i></i></div><div class="top"><b>${esc(s.avatar_emoji||"")} ${esc(s.display_name)}</b><button onclick="closeStory()">✕</button></div>
     ${s.media_type==="text"?`<div class="big-text">${esc(s.media_data)}</div>`:s.media_type==="image"?`<img src="${esc(media)}" alt="">`:`<video src="${esc(media)}" autoplay playsinline loop></video>`}
     ${s.caption?`<div>${esc(s.caption)}</div>`:""}
-    <div class="bottom">${mine?`<button>👁️ ${(s.views||[]).length}</button><button onclick="deleteStory('${s.id}')">Удалить</button>`
+    <div class="bottom">${mine?`<button onclick="n7Viewers('${s.id}')">👁️ ${(s.views||[]).length}</button><button onclick="deleteStory('${s.id}')">Удалить</button>`
       :`<input class="form-input" id="storyReply" placeholder="Ответить в личку…" style="margin:0;flex:1"><button onclick="replyStory('${s.user_id}')">➤</button>`}</div>`;
   $("app").appendChild(el);
-  if(!mine)db.rpc("xs_story_view",{p_id:id}).then(loadStories);
+  if(!mine)db.rpc("nx7_story_view",{p_id:id}).then(r=>r&&r.error?db.rpc("xs_story_view",{p_id:id}):r).then(loadStories);
   const next=()=>{const list=stories.filter(x=>x.user_id===s.user_id),n=list[list.findIndex(x=>x.id===id)+1];n?openStory(n.id):closeStory()};
   storyTimer=setTimeout(next,s.media_type==="circle"?8000:5000);
   if(s.media_type==="circle")el.querySelector(".line i").style.animationDuration="8s";
@@ -2917,7 +2917,7 @@ init();
    NEXUS chat v2.5.1 — слой обновления поверх Xsocial (все таблицы xs_* сохранены)
    Весь пользовательский текст в новом коде выводится через textContent.
 =================================================================== */
-const NX_VER="2.6.4";
+const NX_VER="2.7.0";
 const lsGet=(k,d="")=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const lsJSON=(k,d)=>{try{const v=JSON.parse(lsGet(k,""));return v??d}catch(e){return d}};
@@ -2935,7 +2935,7 @@ function nxSplash(){
   s.append(o,n);document.body.appendChild(s);
   setTimeout(()=>s.remove(),3050);
 }
-if(lsGet("nx_splash_264")!=="1"){lsSet("nx_splash_264","1");nxSplash()}
+if(lsGet("nx_splash_270")!=="1"){lsSet("nx_splash_270","1");nxSplash()}
 
 /* ============================ 2. XPROTO v1 ============================ */
 class XProtoEngine{
@@ -3448,7 +3448,7 @@ async function nxLoadCfg(chatId,force){
   if(b.data?.length){const {data}=await db.from("xs_chats").select("*").in("id",b.data.map(x=>x.bot_id));out.bots=data||[]}
   out.rules=r.data?.rules||{};if(m.data?.until)out.mutes[me.id]=m.data.until;
   if(force)for(const b of out.bots)delete NX_SBX.cache[chatId+b.id];
-  if(out.bots.length)await Promise.all(out.bots.map(b=>nxModsFor({id:chatId},b).catch(()=>{}))); // автозагрузка одобренных скриптов группы
+  if(out.bots.length)await Promise.all([nxStorageLoad(chatId,force),...out.bots.map(b=>nxModsFor({id:chatId},b).catch(()=>{}))]); // кэш bot_storage + автозагрузка одобренных скриптов группы
   nxCfg[chatId]=out;return out;
 }
 async function nxBotSay(chat,bot,text,buttons=[]){
@@ -4438,14 +4438,14 @@ nxLoadTier();
 
 /* ----- песочница кастомного JS ----- */
 const NX_SBX={mods:{},cache:{},cur:null},NX_SQL=["top_points","my_points","msg_count_24h","top_commands"];
-setInterval(()=>Object.values(NX_SBX.mods).forEach(m=>{m.sql=0;m.kv=0}),60000);
+setInterval(()=>Object.values(NX_SBX.mods).forEach(m=>{m.sql=0;m.kv=0;m.st=0}),60000);
 function nxSbxHTML(code){
   const c=JSON.stringify(String(code)).replace(/</g,"\\u003c");
-  return `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'"><script>(()=>{const T={},F={},V={},P={},C={},M=[];let n=0;const post=parent.postMessage.bind(parent);
+  return `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'"><script>(()=>{const T={},F={},V={},P={},C={},M=[];let n=0,S={},CTX={};const NIL="00000000-0000-0000-0000-000000000000";const post=parent.postMessage.bind(parent);
 const Q=(name,args)=>new Promise((res,rej)=>{const q="q"+(++n);P[q]={res,rej};post({sbx:1,q,name,args},"*")});
-const nbml={tag:(k,f)=>{T[String(k)]=f},fn:(k,f)=>{F[String(k)]=f},registerVar:(k,f)=>{if(/^\\w+$/.test(String(k))&&typeof f==="function")V[String(k)]=f},onCommand:(k,f)=>{if(typeof f==="function")C[String(k).replace(/^[\\/!]/,"").toLowerCase()]=f},onMessage:f=>{if(typeof f==="function")M.push(f)},sql:Q,kv:{profile:a=>Q("kv_profile",a||{}),all:u=>Q("kv_all",{uid:u}),list:(u,pre)=>Q("kv_list",{uid:u,prefix:pre}),del:(u,k)=>Q("kv_set",{uid:u,key:k,val:null}),set:(u,k,v)=>Q("kv_set",{uid:u,key:k,val:v==null?null:v}),inc:(u,k,d)=>Q("kv_inc",{uid:u,key:k,n:d==null?1:d}),top:(k,l)=>Q("kv_top",{key:k,n:l||10})}};
+const nbml={tag:(k,f)=>{T[String(k)]=f},fn:(k,f)=>{F[String(k)]=f},registerVar:(k,f)=>{if(/^\\w+$/.test(String(k))&&typeof f==="function")V[String(k)]=f},onCommand:(k,f)=>{if(typeof f==="function")C[String(k).replace(/^[\\/!]/,"").toLowerCase()]=f},onMessage:f=>{if(typeof f==="function")M.push(f)},getData:(k,t)=>{const u=t==null||t===""?(CTX.id||NIL):(t==="chat"?NIL:String(t));const v=S[u+"|"+String(k)];return v===undefined?null:v},setData:(k,v,t)=>{const u=t==null||t===""?(CTX.id||NIL):(t==="chat"?NIL:String(t)),key=String(k).slice(0,64);if(!key)return;if(v==null){delete S[u+"|"+key];post({sbx:1,set:{u,k:key,v:null}},"*");return}const val=String(v).slice(0,4000);S[u+"|"+key]=val;post({sbx:1,set:{u,k:key,v:val}},"*")},sql:Q,kv:{profile:a=>Q("kv_profile",a||{}),all:u=>Q("kv_all",{uid:u}),list:(u,pre)=>Q("kv_list",{uid:u,prefix:pre}),del:(u,k)=>Q("kv_set",{uid:u,key:k,val:null}),set:(u,k,v)=>Q("kv_set",{uid:u,key:k,val:v==null?null:v}),inc:(u,k,d)=>Q("kv_inc",{uid:u,key:k,n:d==null?1:d}),top:(k,l)=>Q("kv_top",{key:k,n:l||10})}};
 addEventListener("message",async e=>{const d=e.data||{};if(d.r){const p=P[d.r];if(p){delete P[d.r];d.err?p.rej(new Error(d.err)):p.res(d.data)}return}
-if(d.call){let out,err;try{if(d.kind==="msg"){for(const f of M){const r=await f(d.ctx,d.arg);if(r!=null){out=r;break}}}else{const tb={tag:T,var:V,fn:F,cmd:C}[d.kind];out=await tb[d.name](d.kind==="tag"?d.attrs:(d.kind==="var"||d.kind==="cmd")?d.ctx:d.arg,d.kind==="cmd"?d.arg:d.ctx)}}catch(x){err=String(x&&x.message||x)}post({sbx:1,id:d.id,out,err},"*")}});
+if(d.call){if(d.store)S=d.store.rows||{};CTX=d.ctx||{};let out,err;try{if(d.kind==="msg"){for(const f of M){const r=await f(d.ctx,d.arg);if(r!=null){out=r;break}}}else{const tb={tag:T,var:V,fn:F,cmd:C}[d.kind];out=await tb[d.name](d.kind==="tag"?d.attrs:(d.kind==="var"||d.kind==="cmd")?d.ctx:d.arg,d.kind==="cmd"?d.arg:d.ctx)}}catch(x){err=String(x&&x.message||x)}post({sbx:1,id:d.id,out,err},"*")}});
 try{(new Function("nbml","nexusSandboxAPI","bot",${c}))(nbml,nbml,nbml)}catch(x){post({sbx:1,jserr:String(x&&x.message||x)},"*")}
 post({sbx:1,ready:1,tags:Object.keys(T),fns:Object.keys(F),vars:Object.keys(V),cmds:Object.keys(C),msg:M.length},"*")})();<\/script>`;
 }
@@ -4458,11 +4458,13 @@ function nxSbxLoad(s){
 }
 function nxSbxCall(mod,kind,name,attrs,arg,ctx){
   return new Promise(res=>{const id=uuid(),t=setTimeout(()=>{delete mod.pend[id];mod.fr.remove();delete NX_SBX.mods[mod.id];res({err:"таймаут 8 с — модуль отключён"})},8000);
-    mod.pend[id]=r=>{clearTimeout(t);res(r)};mod.win.postMessage({call:1,id,kind,name,attrs,arg,ctx},"*")});
+    const st=nxStoreSnap();mod.cur=st?{bot:st.bot,chat:st.chat}:null;
+    mod.pend[id]=r=>{clearTimeout(t);res(r)};mod.win.postMessage({call:1,id,kind,name,attrs,arg,ctx,store:st},"*")});
 }
 addEventListener("message",async e=>{
   const d=e.data;if(!d||d.sbx!==1)return;const mod=Object.values(NX_SBX.mods).find(m=>m.win===e.source);if(!mod)return;
   if(d.jserr){console.warn("NEXUS custom script",mod.id,d.jserr);return}
+  if(d.set){nxStoreSet(mod,d.set);return}
   if(d.ready){mod.cmds=(d.cmds||[]).map(String);mod.msg=+d.msg||0;mod.tags=(d.tags||[]).map(String);mod.fns=(d.fns||[]).map(String);
     (d.vars||[]).map(String).filter(k=>/^\w+$/.test(k)&&!["user","username","id","args","points","random","sender","tier","is_admin","time","random_user"].includes(k)).forEach(k=>{
       const f=async ctx=>{const r=await nxSbxCall(mod,"var",k,null,null,JSON.parse(JSON.stringify({...ctx.v,chatId:ctx.chat?.id})));return r.err?"":r.out};f.mod=mod;window.nexusCustomVars[k]=f});
@@ -4475,6 +4477,45 @@ addEventListener("message",async e=>{
     else{const {chat,bot}=NX_SBX.cur,{data,error}=await db.rpc("nx_sql_tpl",{p_name:d.name,p_chat:chat.id,p_bot:bot.id,p_arg:String(d.args?.arg??"")});out=error?{r:d.q,err:error.message}:{r:d.q,data}}
     mod.win.postMessage(out,"*")}
 });
+/* ----- bot_storage: постоянное хранилище ботов + локальный кэш комнаты ----- */
+window.nexusBotStorageCache=window.nexusBotStorageCache||{}; // {chat_id: {"bot_id|user_id|data_key": value}}
+const NX_ST={t:{},p:{},pend:{}};
+async function nxStorageLoad(chatId,force){ // подгружает все строки bot_storage комнаты в кэш
+  if(!chatId||!db)return;const now=Date.now();
+  if(!force&&NX_ST.t[chatId]&&now-NX_ST.t[chatId]<30000)return;
+  if(NX_ST.p[chatId])return NX_ST.p[chatId];
+  return NX_ST.p[chatId]=(async()=>{
+    try{const c={};
+      for(let from=0;from<5000;from+=1000){
+        const {data,error}=await db.from("bot_storage").select("bot_id,user_id,data_key,data_value").eq("chat_id",chatId).range(from,from+999);
+        if(error){if(!/relation|does not exist|schema cache/i.test(error.message))console.warn("bot_storage",error.message);break}
+        (data||[]).forEach(r=>{c[r.bot_id+"|"+r.user_id+"|"+r.data_key]=r.data_value});
+        if(!data||data.length<1000)break;
+      }
+      for(const [k,v] of Object.entries(NX_ST.pend))if(k.startsWith(chatId+"#")){const ck=k.slice(chatId.length+1);if(v===undefined)delete c[ck];else c[ck]=v} // локальные записи, ещё не дошедшие до базы
+      window.nexusBotStorageCache[chatId]=c;NX_ST.t[chatId]=Date.now();
+    }catch(e){console.warn("bot_storage",e)}finally{delete NX_ST.p[chatId]}
+  })();
+}
+window.nexusBotStorageGet=(chatId,botId,key,userId)=>{const c=window.nexusBotStorageCache[chatId]||{},v=c[botId+"|"+(userId||"00000000-0000-0000-0000-000000000000")+"|"+key];return v===undefined?null:v};
+function nxStoreSnap(){ // срез кэша для текущего бота/чата → зеркало внутри песочницы (getData работает синхронно)
+  const cur=NX_SBX.cur;if(!cur?.chat||!cur?.bot)return null;
+  const c=window.nexusBotStorageCache[cur.chat.id]||{},pre=cur.bot.id+"|",rows={};
+  for(const k in c)if(k.startsWith(pre))rows[k.slice(pre.length)]=c[k];
+  return {bot:cur.bot.id,chat:cur.chat.id,me:me?.id,rows};
+}
+function nxStoreSet(mod,s){ // bot.setData: сразу в кэш, в фоне upsert в bot_storage
+  const m=mod.cur;if(!m||!s||++mod.st>120)return;
+  const u=String(s.u),k=String(s.k||"").slice(0,64);if(!k||!NX_UUID.test(u))return;
+  const c=(window.nexusBotStorageCache[m.chat]=window.nexusBotStorageCache[m.chat]||{}),ck=m.bot+"|"+u+"|"+k,old=c[ck],pk=m.chat+"#"+ck;
+  const row={bot_id:m.bot,chat_id:m.chat,user_id:u,data_key:k},undo=()=>{if(old===undefined)delete c[ck];else c[ck]=old};
+  if(s.v==null){delete c[ck];NX_ST.pend[pk]=undefined;
+    (async()=>{const r=await db.from("bot_storage").delete().match(row);delete NX_ST.pend[pk];if(r.error){undo();console.warn("bot_storage delete",r.error.message)}})();return}
+  const v=String(s.v).slice(0,4000);c[ck]=v;NX_ST.pend[pk]=v;
+  (async()=>{const r=await db.from("bot_storage").upsert({...row,data_value:v},{onConflict:"bot_id,chat_id,user_id,data_key"});
+    delete NX_ST.pend[pk];if(r.error){undo();console.warn("bot_storage upsert",r.error.message)}})();
+}
+setInterval(()=>{if(typeof activeChat!=="undefined"&&activeChat&&["group","channel"].includes(activeChat.type)&&!document.hidden)nxStorageLoad(activeChat.id,true)},45000);
 async function nxModsFor(chat,bot){
   const k=chat.id+bot.id,c=NX_SBX.cache[k];if(c&&Date.now()-c.t<3e5)return c.m;
   let list=[];
@@ -4772,7 +4813,7 @@ html[data-theme=light] .n6-ok{color:#177a43}html[data-theme=light] .n6-no{color:
    Приватные чаты, заявки, инвайты, экран информации по «⋮», закреп.
    Модуль подключается последним и только оборачивает существующие функции. */
 (()=>{
-const VER="2.6.4";window.NEXUS_VERSION=VER;
+const VER="2.7.0";window.NEXUS_VERSION=VER;
 const n6={reqs:[],rows:[],count:null,join:null,inviteTried:false,memberIds:new Set()};
 window.n6=n6;
 const isGC=c=>!!c&&["group","channel"].includes(c.type);
@@ -5144,6 +5185,418 @@ if(bNotify)window.nxNotifyIncoming=function(chatId){
   if(muted(chatId)){if(activeChat?.id!==chatId){nxUnread[chatId]=(nxUnread[chatId]||0)+1;nxDecorate()}return}
   return bNotify.apply(this,arguments);
 };
+})();
+</script>
+<style id="n7Style">
+/* ===== NEXUS v2.7: компактный список, архив, закрепы, безопасность, аватарки ===== */
+#app #homeScreen .main-header{height:60px!important;min-height:0!important;padding-top:calc(env(safe-area-inset-top) + 4px)!important;padding-bottom:2px!important}
+#app #homeScreen .brand-avatar{width:36px!important;height:36px!important;font-size:16px!important}
+#app #homeScreen .brand{font-size:22px!important}
+#app #homeScreen .header-action{width:38px!important;height:38px!important;font-size:17px!important}
+#app #homeScreen .header-action svg{width:18px!important;height:18px!important}
+#app #homeScreen .list-search{height:38px!important;min-height:0!important;margin:2px 12px 4px!important;font-size:14px!important;transition:max-height .2s,opacity .2s,margin .2s}
+#app #homeScreen .filters-wrap{padding:2px 12px 6px!important}
+#app #homeScreen .filters{height:36px!important;min-height:0!important;padding:3px!important}
+#app #homeScreen .filter{min-height:0!important;height:30px!important;padding:0 11px!important;font-size:13px!important}
+#app #homeScreen .filter-count{min-width:18px!important;height:18px!important;font-size:10px!important}
+#app #stories{padding:2px 12px 4px!important;gap:8px!important;max-height:78px;transition:max-height .22s,opacity .2s,padding .2s}
+#app #stories button{width:52px!important;font-size:10px!important}
+#app #stories .ring{width:44px!important;height:44px!important;padding:2px!important;margin-bottom:1px!important}
+#app #stories .ring i{font-size:19px!important}
+#app #homeScreen.n7-sc #stories{max-height:0!important;opacity:0;padding-top:0!important;padding-bottom:0!important;overflow:hidden!important}
+#app #homeScreen.n7-sc .list-search{max-height:0!important;opacity:0;margin:0 12px!important;overflow:hidden!important;border:0!important;padding:0!important}
+#app .chat-list{padding-bottom:84px!important}
+#app .chat-row{min-height:62px!important;height:auto!important;padding:6px 8px!important;gap:11px!important;margin:2px 0!important}
+#app .chat-avatar{width:48px!important;height:48px!important;max-width:48px!important;font-size:23px!important}
+#app .chat-title{font-size:15px!important}
+#app .chat-preview{font-size:12.5px!important}
+#app .chat-time{font-size:11px!important}
+#app .bottom-nav{height:54px!important;bottom:calc(var(--safe-bottom,0px) + 6px)!important;border-radius:28px!important}
+#app .nav-item{font-size:9px!important;gap:1px!important}
+#app .nav-item .nav-icon svg{width:20px!important;height:20px!important}
+.n7-pin{font-style:normal;font-size:11px;margin-right:4px;opacity:.75}
+#n7ArchBar{display:flex;align-items:center;gap:10px;width:calc(100% - 24px);margin:0 12px 2px;padding:8px 14px;border:0;border-radius:16px;background:var(--nx-fill);box-shadow:inset 1px 1px 0 var(--nx-edge2);color:var(--text);font-size:13.5px;font-weight:650;text-align:left;flex:none}
+#n7ArchBar[hidden]{display:none}
+#n7ArchBar small{margin-left:auto;color:var(--muted)}
+#homeScreen:is([data-tab=contacts],[data-tab=settings]) #n7ArchBar{display:none}
+/* режим безопасности */
+html.n7-sec{--bg:#0c0203;--green:#ff4538;--on-accent:#fff;--nx-fill:rgba(255,69,58,.10);--nx-fill2:rgba(255,69,58,.2);--nx-edge:rgba(255,120,110,.5);--nx-edge2:rgba(255,69,58,.16);--nx-bar:rgba(34,6,8,.84);--nx-sheet:rgba(38,7,9,.97);--muted:#cf938e}
+html.n7-sec #app{background:radial-gradient(ellipse at 15% -10%,rgba(255,60,50,.24),transparent 55%),radial-gradient(ellipse at 95% 65%,rgba(255,40,30,.16),transparent 55%),var(--bg)!important}
+html.n7-sec #app::after{content:"";position:fixed;inset:0;border:2px solid #ff453a;pointer-events:none;z-index:9997;box-shadow:inset 0 0 40px rgba(255,69,58,.25)}
+html.n7-sec #nxAmbient i{filter:hue-rotate(-50deg) saturate(4)}
+html.n7-sec #app .composer-area{display:none!important}
+#n7Banner{position:fixed;top:0;left:0;right:0;z-index:9998;display:none;padding:calc(env(safe-area-inset-top) + 2px) 10px 2px;font:700 11px/16px system-ui,sans-serif;text-align:center;letter-spacing:.3px;color:#fff;background:#c1121f}
+#n7Banner.ann{background:#1d4ed8}
+html.n7-ban #n7Banner{display:block}
+html.n7-ban #app #homeScreen .main-header{padding-top:calc(env(safe-area-inset-top) + 22px)!important;height:78px!important}
+html.n7-ban #app .chat-top{padding-top:calc(env(safe-area-inset-top) + 20px)!important}
+#n7RO{position:absolute;left:0;right:0;bottom:0;z-index:60;display:none;align-items:center;justify-content:center;gap:8px;padding:16px 14px calc(16px + env(safe-area-inset-bottom));font-size:14px;font-weight:700;text-align:center;color:#fff;background:#8b0d17;box-shadow:0 -6px 20px rgba(0,0,0,.4)}
+#n7RO.on{display:flex}
+html.n7-sec #app .composer-area{display:none!important}
+#chatScreen.n7-blocked .composer-area{display:none!important}
+/* аватарки */
+.n7-gal{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 10px;scrollbar-width:none;justify-content:center;flex-wrap:wrap}
+.n7-gal::-webkit-scrollbar{display:none}
+.n7-gal button{flex:none;width:52px;height:52px;border-radius:50%;border:2px solid transparent;padding:0;overflow:hidden;background:var(--nx-fill2);color:var(--text);font-size:22px;display:grid;place-items:center}
+.n7-gal button.cur{border-color:var(--green)}
+.n7-gal img{width:100%;height:100%;object-fit:cover}
+.n7-av{position:fixed;inset:0;z-index:130;background:#000;color:#fff;display:flex;flex-direction:column;touch-action:pan-y}
+.n7-av .top{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 12px) 14px 8px;font-weight:700}
+.n7-av .top button{border:0;border-radius:18px;padding:8px 14px;background:#ffffff26;color:#fff;font-size:15px}
+.n7-av .stage{flex:1;min-height:0;display:grid;place-items:center;position:relative;overflow:hidden}
+.n7-av .stage img{max-width:100%;max-height:100%;object-fit:contain;animation:nxIn .2s both}
+.n7-av .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border:0;border-radius:14px;background:#ffffff1f;color:#fff;font-size:26px}
+.n7-av .nav.l{left:8px}.n7-av .nav.r{right:8px}
+.n7-av .dots{display:flex;gap:6px;justify-content:center;padding:8px}
+.n7-av .dots i{width:7px;height:7px;border-radius:50%;background:#fff4}
+.n7-av .dots i.on{background:#fff}
+.n7-av .act{display:flex;gap:8px;padding:6px 14px calc(14px + env(safe-area-inset-bottom));justify-content:center;flex-wrap:wrap}
+.n7-av .act button{border:0;border-radius:16px;padding:12px 16px;background:#ffffff26;color:#fff;font-weight:650;font-size:14px}
+.n7-av .act button.dg{background:#ff453a55}
+.n7-vw{position:absolute;left:0;right:0;bottom:0;max-height:70%;overflow-y:auto;z-index:5;padding:14px 16px calc(16px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:#17171c;text-align:left}
+.n7-vw h3{margin:0 0 8px;font-size:16px}
+.n7-vw .r{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff14;font-size:14px}
+.n7-vw .r i{font-style:normal;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#ffffff1f;font-size:18px}
+.n7-vw .r small{margin-left:auto;color:#9a9aa6}
+.n7-vw button{width:100%;margin-top:10px;border:0;border-radius:14px;padding:12px;background:#ffffff24;color:#fff;font-weight:650}
+.story .top .n7-cnt{font-weight:500;opacity:.7;margin-left:8px;font-size:12px}
+</style>
+<script>
+(()=>{
+"use strict";
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+const n7=window.n7={state:{settings:{},me:{}},prefs:{},arch:false,rpcOk:true};
+const S=()=>n7.state.settings||{};
+const isAdmin=()=>!!(me&&(me.is_nx_admin||n7.state.me?.admin));
+const locked=()=>!!S().security_mode&&!isAdmin();
+const LOCKMSG="Режим безопасности: только чтение";
+const root=document.documentElement;
+const deny=msg=>{const p=new Proxy({},{get(_,k){if(k==="then")return r=>r({data:null,error:{message:msg}});return()=>p}});return p};
+let lastToast=0;const say=m=>{if(Date.now()-lastToast>1200){lastToast=Date.now();toast(m)}};
+
+/* ---------- защита записи на клиенте (сервер проверяет отдельно) ---------- */
+const BLOCK_RPC=new Set(["xs_clear","nx_delete_chat","xs_hide","xs_save_private","xs_change_password","xs_kick","xs_unban","xs_set_admin","xs_join","nx6_request_join","nx6_add_member","nx6_review_request","nx7_avatar_add","nx7_avatar_set","nx7_avatar_delete"]);
+function hookDb(){
+  if(!db||db.__n7)return;db.__n7=1;
+  const rpc=db.rpc.bind(db),from=db.from.bind(db);
+  db.rpc=function(n,a,o){if(locked()&&BLOCK_RPC.has(n)){say(LOCKMSG);return deny(LOCKMSG)}return rpc(n,a,o)};
+  db.from=function(t){
+    const q=from(t);
+    for(const m of ["insert","update","delete","upsert"]){
+      const f=q[m];if(typeof f!=="function")continue;
+      q[m]=function(...a){
+        if(locked()){say(LOCKMSG);return deny(LOCKMSG)}
+        if(t==="xs_messages"&&m==="insert"&&activeChat?.is_blocked&&!isAdmin()){say("Чат заблокирован администрацией");return deny("Чат заблокирован")}
+        if(t==="xs_stories"&&m==="insert"&&S().stories_enabled===false&&!isAdmin()){say("Истории отключены администратором");return deny("Истории отключены")}
+        return f.apply(q,a)};
+    }
+    return q;
+  };
+}
+
+/* ---------- состояние: настройки, бан, режим безопасности ---------- */
+function bannerText(){
+  const s=S(),parts=[];
+  if(s.security_mode)parts.push("🔴 "+(s.security_text||LOCKMSG));
+  if(s.maintenance)parts.push("🛠 Технические работы");
+  if(s.announcement)parts.push("📢 "+s.announcement);
+  return {text:parts.join("  ·  "),red:!!s.security_mode||!!s.maintenance};
+}
+function apply(){
+  const s=S();
+  root.classList.toggle("n7-sec",!!s.security_mode);
+  root.classList.toggle("n7-adm",isAdmin());
+  let b=document.getElementById("n7Banner");
+  if(!b){b=document.createElement("div");b.id="n7Banner";document.body.appendChild(b)}
+  const bt=bannerText();b.textContent=bt.text;b.classList.toggle("ann",!bt.red);
+  root.classList.toggle("n7-ban",!!bt.text);
+  authNote();chatBlocked();
+  if(n7.state.me?.banned&&me){
+    toast("Аккаунт заблокирован"+(n7.state.me.ban_reason?": "+n7.state.me.ban_reason:""));
+    try{setToken("")}catch(e){}
+    setTimeout(()=>location.reload(),1200);
+  }
+  if(me&&n7.state.me?.admin&&!me.is_nx_admin)me.is_nx_admin=true;
+}
+async function fetchState(){
+  if(!db)return;hookDb();
+  const {data,error}=await db.rpc("nx7_state");
+  if(error||!data||!data.settings)return;
+  n7.state=data;apply();
+}
+function authNote(){
+  const card=document.querySelector("#authScreen .auth-card");if(!card)return;
+  let n=document.getElementById("n7AuthNote");
+  if(!n){n=document.createElement("div");n.id="n7AuthNote";n.style.cssText="margin:6px 0;font-size:12.5px;color:#ff9a92;text-align:center";card.querySelector(".auth-sub")?.insertAdjacentElement("afterend",n)}
+  const s=S(),m=[];
+  if(s.maintenance)m.push("Технические работы: вход только для администраторов");
+  else{if(s.login_enabled===false)m.push("Вход временно отключён");if(s.registration_enabled===false)m.push("Регистрация закрыта")}
+  n.textContent=m.join(" · ");
+  const reg=card.querySelector('[onclick*="register"]');
+  if(reg)reg.style.opacity=(s.registration_enabled===false||s.maintenance)?".45":"";
+}
+const baseAuth=authenticate;
+authenticate=async function(mode){
+  await fetchState();
+  if(mode==="register"&&(S().registration_enabled===false||S().maintenance)){$("authError").textContent="Регистрация новых аккаунтов отключена администратором";return}
+  return baseAuth.apply(this,arguments);
+};
+const baseLogin=loginSuccess;
+loginSuccess=async function(p){
+  await baseLogin.apply(this,arguments);
+  fetchState();loadPrefs();
+};
+setInterval(()=>{if(db&&!document.hidden)fetchState()},15000);
+
+/* ---------- закрепы и архив ---------- */
+const pk=()=>"n7_prefs_"+(me?.id||"");
+async function loadPrefs(){
+  if(!me)return;
+  try{n7.prefs=JSON.parse(LS(pk())||"{}")}catch(e){n7.prefs={}}
+  const {data,error}=await db.rpc("nx7_my_prefs");
+  if(!error&&Array.isArray(data)){
+    const m={};data.forEach(r=>m[r.chat_id]={pinned:!!r.pinned,archived:!!r.archived,pinned_at:r.pinned_at});
+    n7.prefs=m;LS(pk(),JSON.stringify(m));n7.rpcOk=true;
+  }else n7.rpcOk=false;
+  renderChats();
+}
+function pinLimit(){if(isAdmin())return 99;try{return nxLim().pins||1}catch(e){return 1}}
+async function setPref(id,patch){
+  const cur=n7.prefs[id]||{},next={...cur,...patch};
+  if(patch.pinned){
+    const cnt=Object.entries(n7.prefs).filter(([k,v])=>v.pinned&&k!==id).length;
+    if(cnt>=pinLimit()){toast("Лимит закреплённых чатов для вашего тарифа: "+pinLimit());return}
+    next.pinned_at=new Date().toISOString();
+  }
+  if(next.archived)next.pinned=false;
+  if(!next.pinned&&!next.archived)delete n7.prefs[id];else n7.prefs[id]=next;
+  LS(pk(),JSON.stringify(n7.prefs));renderChats();
+  if(n7.rpcOk){
+    const {error}=await db.rpc("nx7_set_pref",{p_chat:id,p_pinned:patch.pinned??null,p_archived:patch.archived??null});
+    if(error&&/function|does not exist|schema cache/i.test(error.message))n7.rpcOk=false;
+  }
+}
+const baseGF=getFilterChats;
+getFilterChats=function(){
+  const P=n7.prefs;let l=baseGF.apply(this,arguments);
+  if(n7.arch)return l.filter(c=>P[c.id]?.archived);
+  l=l.filter(c=>!P[c.id]?.archived);
+  const pin=l.filter(c=>P[c.id]?.pinned).sort((a,b)=>new Date(P[b.id].pinned_at||0)-new Date(P[a.id].pinned_at||0));
+  return pin.length?[...pin,...l.filter(c=>!P[c.id]?.pinned)]:l;
+};
+const baseHTML=nxChatHTML;
+nxChatHTML=function(c){
+  let h=baseHTML(c);const p=n7.prefs[c.id];
+  if(p?.pinned)h=h.replace('<span class="chat-time">','<span class="chat-time"><i class="n7-pin">📌</i>');
+  if(c.is_blocked)h=h.replace('<span class="name">','<span class="name">🚫 ');
+  return h;
+};
+const baseRC=renderChats;
+renderChats=function(){const r=baseRC.apply(this,arguments);archBar();return r};
+function archBar(){
+  const list=$("chatList");if(!list)return;
+  let bar=$("n7ArchBar");
+  if(!bar){list.insertAdjacentHTML("beforebegin",'<button id="n7ArchBar" class="n7-arch" type="button" hidden></button>');bar=$("n7ArchBar");bar.onclick=()=>{n7.arch=!n7.arch;renderChats()}}
+  const n=chats.filter(c=>n7.prefs[c.id]?.archived).length;
+  if(n7.arch&&!n){n7.arch=false;renderChats();return}
+  const onPage=!currentPage||currentPage==="chats";
+  bar.hidden=!onPage||(!n&&!n7.arch);
+  bar.innerHTML=n7.arch?'<span>←</span><span>Назад к чатам</span><small>В архиве: '+n+'</small>':'<span>🗄</span><span>Архив</span><small>'+n+'</small>';
+}
+const baseNav=navigate;
+navigate=function(p){if(p!=="chats")n7.arch=false;const r=baseNav.apply(this,arguments);setTimeout(()=>{archBar();renderChats()},0);return r};
+function rowId(row){const m=(row.getAttribute("onclick")||"").match(/openChat\('([^']+)'\)/);return m&&m[1]}
+function chatMenu(id){
+  const c=chats.find(x=>x.id===id);if(!c)return;const p=n7.prefs[id]||{};
+  showOverlay(`<h2>${esc(c.title||c.username||"Чат")}</h2>
+    <button class="menu-option" onclick="n7Act('${id}','open')">💬 Открыть</button>
+    ${p.archived?"":`<button class="menu-option" onclick="n7Act('${id}','pin')">📌 ${p.pinned?"Открепить":"Закрепить сверху"}</button>`}
+    <button class="menu-option" onclick="n7Act('${id}','arch')">${p.archived?"📤 Вернуть из архива":"🗄 В архив"}</button>`);
+}
+window.n7Act=(id,a)=>{
+  closeOverlay();const p=n7.prefs[id]||{};
+  if(a==="open")openChat(id);
+  else if(a==="pin")setPref(id,{pinned:!p.pinned});
+  else if(a==="arch"){setPref(id,{archived:!p.archived});toast(p.archived?"Чат возвращён":"Чат в архиве")}
+};
+(()=>{
+  const list=$("chatList");let t=null,sx=0,sy=0,fired=false;
+  list.addEventListener("pointerdown",e=>{const row=e.target.closest(".chat-row");if(!row||e.button>0)return;fired=false;sx=e.clientX;sy=e.clientY;clearTimeout(t);
+    t=setTimeout(()=>{const id=rowId(row);if(id){fired=true;chatMenu(id)}},480)});
+  list.addEventListener("pointermove",e=>{if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>10)clearTimeout(t)});
+  ["pointerup","pointercancel","pointerleave"].forEach(ev=>list.addEventListener(ev,()=>clearTimeout(t)));
+  list.addEventListener("click",e=>{if(fired){e.preventDefault();e.stopPropagation();fired=false}},true);
+  list.addEventListener("contextmenu",e=>{const row=e.target.closest(".chat-row");if(!row)return;e.preventDefault();const id=rowId(row);if(id){fired=true;chatMenu(id)}});
+  // сворачиваем истории/поиск при прокрутке
+  const home=$("homeScreen");
+  list.addEventListener("scroll",()=>{const y=list.scrollTop;if(y>70&&!home.classList.contains("n7-sc"))home.classList.add("n7-sc");else if(y<4&&home.classList.contains("n7-sc"))home.classList.remove("n7-sc")},{passive:true});
+})();
+
+/* ---------- заблокированный чат ---------- */
+function ro(text){
+  let r=$("n7RO");
+  if(!r){r=document.createElement("div");r.id="n7RO";$("chatScreen").appendChild(r)}
+  r.textContent=text||"";r.classList.toggle("on",!!text);
+}
+function chatBlocked(){
+  const cs=$("chatScreen");if(!cs)return;
+  const b=!!activeChat?.is_blocked&&!isAdmin();
+  cs.classList.toggle("n7-blocked",b);
+  if(b)ro("🚫 Чат заблокирован администрацией"+(activeChat.block_reason?": "+activeChat.block_reason:""));
+  else if(locked())ro("🔒 Режим безопасности: только чтение");
+  else ro("");
+}
+const baseRefresh=refreshChatState;
+refreshChatState=async function(){const r=await baseRefresh.apply(this,arguments);chatBlocked();return r};
+const baseBack=backHome;
+backHome=function(){const r=baseBack.apply(this,arguments);ro("");return r};
+
+/* ---------- ограничения от админа ---------- */
+const baseUpload=upload;
+upload=async function(){if(S().media_enabled===false&&!isAdmin())throw new Error("Загрузка файлов отключена администратором");return baseUpload.apply(this,arguments)};
+const baseCreate=createChat;
+createChat=function(){if(S().create_chats_enabled===false&&!isAdmin()){toast("Создание чатов отключено администратором");return}return baseCreate.apply(this,arguments)};
+const baseMM=openMainMenu;
+openMainMenu=function(){baseMM.apply(this,arguments);if(isAdmin())nxSheetAdd("🛡 Админ-панель",()=>{location.href="admin.html"})};
+
+/* ---------- истории: несколько, просмотры ---------- */
+const baseEditor=storyEditor;
+storyEditor=function(){
+  if(S().stories_enabled===false&&!isAdmin()){toast("Истории отключены администратором");return}
+  if(stories.filter(s=>s.user_id===me.id).length>=10){toast("Можно держать до 10 историй одновременно");return}
+  baseEditor.apply(this,arguments);
+  $("storySend")?.insertAdjacentHTML("beforebegin",'<button class="form-button secondary" type="button" onclick="n7More=true;publishStory()">＋ Опубликовать и добавить ещё</button>');
+};
+window.n7More=false;
+const basePub=publishStory;
+publishStory=async function(){
+  await basePub.apply(this,arguments);
+  if(window.n7More){window.n7More=false;if(!$("storySend")){await loadStories();storyEditor()}}
+};
+const baseOpenStory=openStory;
+openStory=async function(id){
+  await baseOpenStory.apply(this,arguments);
+  const el=$("storyView"),s=stories.find(x=>x.id===id);if(!el||!s)return;
+  const list=stories.filter(x=>x.user_id===s.user_id);
+  if(list.length>1)el.querySelector(".top b")?.insertAdjacentHTML("beforeend",`<span class="n7-cnt">${list.findIndex(x=>x.id===id)+1}/${list.length}</span>`);
+};
+window.n7Viewers=async function(id){
+  clearTimeout(storyTimer);
+  const el=$("storyView");if(!el)return;
+  el.querySelector(".line i")&&(el.querySelector(".line i").style.animationPlayState="paused");
+  let rows=[];
+  const r=await db.rpc("nx7_story_viewers",{p_id:id});
+  if(!r.error&&Array.isArray(r.data))rows=r.data;
+  // просмотры, записанные старым способом (массив views)
+  try{
+    const {data:s}=await db.from("xs_stories").select("views").eq("id",id).maybeSingle();
+    const have=new Set(rows.map(x=>x.id)),ids=(s?.views||[]).filter(x=>x&&!have.has(x));
+    if(ids.length){const {data:ps}=await db.from("xs_profiles").select("id,username,display_name,avatar_emoji").in("id",ids);
+      (ps||[]).forEach(p=>rows.push({...p,viewed_at:null}))}
+  }catch(e){}
+  const fmt=t=>t?new Date(t).toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+  const box=document.createElement("div");box.className="n7-vw";
+  box.innerHTML=`<h3>👁 Просмотры: ${rows.length}</h3>`+(rows.map(v=>`<div class="r"><i>${esc(v.avatar_emoji||"👤")}</i><span>${esc(v.display_name||v.username||"Пользователь")}<br><small style="margin:0">@${esc(v.username||"")}</small></span><small>${fmt(v.viewed_at)}</small></div>`).join("")||'<p style="color:#9a9aa6">Пока никто не смотрел</p>')+'<button type="button">Закрыть</button>';
+  box.querySelector("button").onclick=()=>openStory(id);
+  el.appendChild(box);
+};
+
+/* ---------- несколько аватарок ---------- */
+const AV={list:[],uid:null,i:0};
+async function avaList(uid){
+  const {data,error}=await db.rpc("nx7_avatar_list",{p_user:uid});
+  if(!error&&Array.isArray(data))return data;
+  const p=uid===me.id?me:people[uid];
+  return p?.avatar_path?[{id:null,path:p.avatar_path,current:true}]:[];
+}
+async function drawGallery(){
+  const box=$("n7Gal");if(!box||!me)return;
+  const list=await avaList(me.id);if(!$("n7Gal"))return;
+  box.innerHTML=list.map((a,i)=>`<button class="${a.current?"cur":""}" onclick="n7AvaOpen('${me.id}',${i})" aria-label="Аватарка ${i+1}"><img src="${esc(mediaUrl(a.path))}" alt="" loading="lazy"></button>`).join("")
+    +'<button type="button" onclick="pickAvatar(\'me\',me.id)" aria-label="Добавить фото">＋</button>';
+}
+const baseProfile=showProfile;
+showProfile=async function(){
+  await baseProfile.apply(this,arguments);
+  const big=document.querySelector("#overlayRoot .profile-large");if(!big)return;
+  big.style.cursor="zoom-in";big.onclick=()=>n7AvaOpen(me.id,0);
+  big.insertAdjacentHTML("afterend",'<div class="n7-gal" id="n7Gal"></div>');
+  const btn=big.parentElement.querySelector('[onclick^="pickAvatar"]');if(btn)btn.textContent="🖼 Добавить фото";
+  drawGallery();
+};
+const basePick=pickAvatar;
+pickAvatar=function(kind,id){
+  if(kind!=="me")return basePick.apply(this,arguments);
+  const input=document.createElement("input");input.type="file";input.accept="image/*";input.multiple=true;
+  input.onchange=async()=>{
+    const files=[...input.files].slice(0,6);if(!files.length)return;
+    try{
+      for(let k=0;k<files.length;k++){
+        toast(files.length>1?`Загружаем ${k+1}/${files.length}…`:"Загружаем…");
+        const path=await upload(await shrinkImage(files[k],768,true));
+        const r=await db.rpc("nx7_avatar_add",{p_path:path});
+        if(r.error){
+          if(!/function|does not exist|schema cache/i.test(r.error.message))throw r.error;
+          const {data,error}=await db.from("xs_profiles").update({avatar_path:path}).eq("id",me.id).select("*").maybeSingle();
+          if(error||!data)throw error||new Error("Не удалось сохранить");
+          me=data;toast("Заменена одна аватарка. Для галереи выполните SQL v2.7");
+        }else me.avatar_path=path;
+      }
+      delete people[me.id];showProfile();toast("Аватарки обновлены");
+    }catch(e){toast(e.message||"Не удалось загрузить")}
+  };
+  input.click();
+};
+window.n7AvaOpen=async function(uid,start){
+  if(!uid)return;
+  const list=await avaList(uid);
+  if(!list.length){toast("Фото нет");return}
+  AV.list=list;AV.uid=uid;AV.i=Math.min(Math.max(start||0,0),list.length-1);avDraw();
+};
+function avClose(){document.getElementById("n7Av")?.remove()}
+function avDraw(){
+  let el=document.getElementById("n7Av");
+  if(!el){el=document.createElement("div");el.id="n7Av";el.className="n7-av";($("app")||document.body).appendChild(el);
+    let x0=null;el.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
+    el.addEventListener("touchend",e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>50)avGo(d<0?1:-1)});
+  }
+  const a=AV.list[AV.i],mine=AV.uid===me.id,n=AV.list.length;
+  el.innerHTML=`<div class="top"><span>${AV.i+1} / ${n}${a.current?" · основная":""}</span><button type="button" id="n7AvX">Закрыть</button></div>
+    <div class="stage"><img src="${esc(mediaUrl(a.path))}" alt="">${n>1?'<button class="nav l" type="button" id="n7AvL">‹</button><button class="nav r" type="button" id="n7AvR">›</button>':""}</div>
+    ${n>1?`<div class="dots">${AV.list.map((_,i)=>`<i class="${i===AV.i?"on":""}"></i>`).join("")}</div>`:""}
+    ${mine?`<div class="act">${a.current?"":'<button type="button" id="n7AvSet">★ Сделать основной</button>'}<button type="button" class="dg" id="n7AvDel">🗑 Удалить</button></div>`:""}`;
+  $("n7AvX").onclick=avClose;
+  if(n>1){$("n7AvL").onclick=()=>avGo(-1);$("n7AvR").onclick=()=>avGo(1)}
+  if(mine){
+    $("n7AvSet")&&($("n7AvSet").onclick=async()=>{
+      const {error}=a.id?await db.rpc("nx7_avatar_set",{p_id:a.id}):{error:null};
+      if(error){toast(error.message);return}
+      me.avatar_path=a.path;delete people[me.id];AV.list.forEach((x,i)=>x.current=i===AV.i);avDraw();drawGallery();toast("Основная аватарка изменена")});
+    $("n7AvDel").onclick=async()=>{
+      if(!confirm("Удалить это фото?"))return;
+      const {data,error}=await db.rpc("nx7_avatar_delete",{p_id:a.id,p_path:a.id?null:a.path});
+      if(error){toast(error.message);return}
+      me.avatar_path=data?.path||null;delete people[me.id];
+      AV.list.splice(AV.i,1);
+      if(!AV.list.length){avClose();showProfile();return}
+      AV.i=Math.min(AV.i,AV.list.length-1);
+      AV.list.forEach(x=>x.current=x.path===me.avatar_path);avDraw();drawGallery();toast("Фото удалено")};
+  }
+}
+function avGo(d){AV.i=(AV.i+d+AV.list.length)%AV.list.length;avDraw()}
+document.addEventListener("keydown",e=>{if(!document.getElementById("n7Av"))return;if(e.key==="Escape")avClose();if(e.key==="ArrowLeft")avGo(-1);if(e.key==="ArrowRight")avGo(1)});
+// аватар собеседника: шапка личного чата и карточка участника
+$("chatAvatar")?.addEventListener("click",()=>{if(activeChat?.type==="private"&&activeChat.peer)n7AvaOpen(activeChat.peer,0)});
+const baseMember=showMember;
+showMember=function(uid){
+  baseMember.apply(this,arguments);
+  const big=document.querySelector("#overlayRoot .profile-large");
+  if(big){big.style.cursor="zoom-in";big.onclick=()=>n7AvaOpen(uid,0)}
+};
+
+/* ---------- запуск ---------- */
+hookDb();fetchState();
+if(me)loadPrefs();
 })();
 </script>
 </body>
