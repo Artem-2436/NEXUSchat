@@ -1063,8 +1063,8 @@ html[data-theme=light] .notice{background:#fff;border-color:#0002;color:#111}
    CONFIG
 ===================================================== */
 
-const SUPABASE_URL = "https://ifsokgkfatghsxeoqofl.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_WlIcNs2dJz_Se_wJEXM-FA_5IFGi8OL";
+const SUPABASE_URL = "";
+const SUPABASE_ANON_KEY = "";
 
 let db=null;
 let sessionToken=localStorage.getItem("xs_token")||"";
@@ -5627,7 +5627,7 @@ if(me)loadPrefs();
 (()=>{
 "use strict";
 // ВСТАВЬТЕ публичный VAPID-ключ (из `npx web-push generate-vapid-keys`). Приватный сюда НЕ класть!
-const VAPID_PUBLIC_KEY="BPcJEMckV9CelJO2Epq6nUF0srTTdgEv_hdxyNSnVNrDR-sk227gA5tVPiLEPTQSJwnZr3Nvxz7KiYEEP-HZYtc";
+const VAPID_PUBLIC_KEY="";
 const vapid=()=>VAPID_PUBLIC_KEY||lsGet("nx_vapid","");
 const supported=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
 const b64ToU8=s=>{const p="=".repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
@@ -5955,6 +5955,11 @@ const parseCmds=t=>{const out=[];for(const line of String(t).split(/\n+/)){const
 
 handleBotFather=async function(text,chat=activeChat){
   text=String(text||"").trim();const cmd=text.split(/\s+/)[0].toLowerCase(),bf=bfLoad();
+  let m0=text.match(/^\/([a-z0-9_]{1,32}) • (?:⚪|🟢)/i);
+  if(m0){const bots=await myBots(),nmk=m0[1].toLowerCase();
+    const b=bots.find(x=>x.id===bf.bot)||bots.find(x=>(x.bot_config?.commands||[]).some(c=>String(c.command).replace(/^\//,"").toLowerCase()===nmk));
+    if(b){N8.bf={bot:b.id};bfSave();n8OpenCmd(b.id,nmk)}else await botReply("Сначала выберите бота: /mybots",["/mybots"],chat);return}
+  if(text==="➕ Добавить команду"){const b=await needBot("/setcommands",chat);if(b)n8OpenCmd(b.id,"");return}
   if(text==="✨ Открыть BotStudio"){openBotStudio(bf.bot||"");return}
   if(cmd==="/cancel"){bfReset(true);await botReply("Действие отменено.",["/mybots","/newbot"],chat);return}
   if(cmd==="/help"||cmd==="/start"){bfReset(true);await botReply("Я помогаю создавать и настраивать ботов NEXUS.\n\n"+BF_BUILTIN.map(x=>x[0]+" — "+x[1]).join("\n"),["/newbot","/mybots"],chat);return}
@@ -5965,9 +5970,6 @@ handleBotFather=async function(text,chat=activeChat){
     if(next)return handleBotFather(next,chat);
     await botReply(botCard(b),botMenu,chat);return}
   /* кнопки списка команд */
-  m=text.match(/^\/([a-z0-9_]{1,32}) • (?:⚪|🟢)/i);
-  if(m){const b=(await myBots()).find(x=>x.id===bf.bot);if(b)n8OpenCmd(b.id,m[1].toLowerCase());else await botReply("Сначала выберите бота: /mybots",["/mybots"],chat);return}
-  if(text==="➕ Добавить команду"){const b=await needBot("/setcommands",chat);if(b)n8OpenCmd(b.id,"");return}
   /* команды */
   if(cmd.startsWith("/")){
     const keep=bf.bot;
@@ -6034,6 +6036,7 @@ const _bb=botButton;
 botButton=async function(v){
   const m=String(v).match(/^(.*)::(https?:\/\/\S+)$/);
   if(m){n8OpenLink(m[2],m[1]);return}
+  if(activeChat?.bot_config?.system&&(/^\/[a-z0-9_]{1,32} • (?:⚪|🟢)/i.test(String(v))||v==="➕ Добавить команду")){return handleBotFather(String(v),activeChat)}
   return _bb(v);
 };
 window.n8OpenLink=(url,title)=>{
