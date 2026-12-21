@@ -1063,8 +1063,8 @@ html[data-theme=light] .notice{background:#fff;border-color:#0002;color:#111}
    CONFIG
 ===================================================== */
 
-const SUPABASE_URL = "https://ifsokgkfatghsxeoqofl.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_WlIcNs2dJz_Se_wJEXM-FA_5IFGi8OL";
+const SUPABASE_URL = "";
+const SUPABASE_ANON_KEY = "";
 
 let db=null;
 let sessionToken=localStorage.getItem("xs_token")||"";
@@ -5627,7 +5627,7 @@ if(me)loadPrefs();
 (()=>{
 "use strict";
 // ВСТАВЬТЕ публичный VAPID-ключ (из `npx web-push generate-vapid-keys`). Приватный сюда НЕ класть!
-const VAPID_PUBLIC_KEY="BPcJEMckV9CelJO2Epq6nUF0srTTdgEv_hdxyNSnVNrDR-sk227gA5tVPiLEPTQSJwnZr3Nvxz7KiYEEP-HZYtc";
+const VAPID_PUBLIC_KEY="";
 const vapid=()=>VAPID_PUBLIC_KEY||lsGet("nx_vapid","");
 const supported=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
 const b64ToU8=s=>{const p="=".repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
@@ -6919,6 +6919,89 @@ new MutationObserver(()=>{clearTimeout(all.t);all.t=setTimeout(all,40)}).observe
 all();setInterval(all,1500);
 })();
 
+</script>
+<style id="n8d2Style">
+/* ===== n8d2 · жидкое стекло ===== */
+.n8d-glass{position:relative;-webkit-backdrop-filter:blur(8px) saturate(1.6);backdrop-filter:blur(8px) saturate(1.6);
+ box-shadow:inset 1px 1px 1px rgba(255,255,255,.55),inset -1px -1px 1px rgba(255,255,255,.28),inset 0 0 14px rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.35)!important;
+ touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overflow:visible}
+.n8d-glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .45s ease-out;
+ background:radial-gradient(90px circle at var(--x,50%) var(--y,50%),rgba(255,255,255,.32),transparent 70%)}
+.n8d-glass:active::after{opacity:1;transition-duration:.12s}
+@media (hover:hover){.n8d-glass:hover::after{opacity:1}}
+html body #app #n8dFab .big.n8d-glass{background:rgba(129,174,75,.78)!important}
+html body #app #n8dFab .sm.n8d-glass{background:rgba(70,70,70,.55)!important}
+html body #app #homeScreen .main-header .header-action.n8d-glass,html body #app .n8d-top button.n8d-glass{background:rgba(255,255,255,.07)!important}
+html body #app #n8Profile .acts button.n8d-glass{background:rgba(255,255,255,.07)!important}
+html body #app .bottom-nav.n8-nav{background:rgba(48,48,48,.5)!important;-webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6);
+ box-shadow:inset 1px 1px 1px rgba(255,255,255,.5),inset -1px -1px 1px rgba(255,255,255,.25),inset 0 0 16px rgba(255,255,255,.1),0 10px 28px rgba(0,0,0,.5)!important}
+html body #app .n8-nav .n8-lens{background:rgba(129,174,75,.28)!important;box-shadow:inset 1px 1px 1px rgba(255,255,255,.6),inset -1px -1px 1px rgba(255,255,255,.3),inset 0 0 12px rgba(190,240,140,.25)!important;-webkit-backdrop-filter:blur(3px) saturate(1.8);backdrop-filter:blur(3px) saturate(1.8)}
+html body #app #chatScreen .chat-top button.n8d-glass,html body #app #chatScreen .send-btn.n8d-glass,html body #app #chatScreen #sendBtn.n8d-glass{background:rgba(255,255,255,.08)!important}
+html body #app #chatScreen #sendBtn.n8d-glass,html body #app #chatScreen .send-btn.n8d-glass{background:rgba(129,174,75,.8)!important}
+/* фоновое свечение под стеклом */
+#app #n8Profile,#app #nxSettings,#app #nxContacts{background:radial-gradient(130% 42% at 50% 0,rgba(129,174,75,.26),transparent 70%),radial-gradient(80% 30% at 100% 55%,rgba(60,130,200,.12),transparent 70%),#000!important}
+#app #homeScreen[data-tab=chats]{background:radial-gradient(120% 30% at 50% 0,rgba(129,174,75,.12),transparent 70%),var(--tg-bg)!important}
+/* профиль компактнее и живее */
+#app #n8Profile .n8-hero{padding:18px 0 4px!important;height:auto!important;min-height:0!important}
+#app #n8Profile .who{padding-top:6px!important}
+#app #n8Profile .who .big{width:112px!important;height:112px!important;box-shadow:0 0 0 3px rgba(143,196,95,.5),0 0 40px rgba(129,174,75,.35)}
+#app #n8Profile .acts button{height:72px!important}
+#app #n8Profile .n8-card,#app #n8Profile .n8-card.rows{margin:10px 12px!important}
+#app .n8d-g,#app .n8d-cc{background:rgba(24,24,24,.72)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+#app .n8d-who .av{box-shadow:0 0 0 3px rgba(143,196,95,.5),0 0 40px rgba(129,174,75,.35)}
+</style>
+<script id="n8d2Core">
+(()=>{
+const refract=/Chrome\//.test(navigator.userAgent),calm=matchMedia("(prefers-reduced-motion: reduce)").matches,NS="http://www.w3.org/2000/svg";
+let svg,N=0;
+function makeMap(w,h,r){const c=document.createElement("canvas");c.width=w;c.height=h;const ctx=c.getContext("2d"),img=ctx.createImageData(w,h),bezel=Math.min(r,22);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const px=x+.5-w/2,py=y+.5-h/2,qx=Math.abs(px)-(w/2-r),qy=Math.abs(py)-(h/2-r),ox=Math.max(qx,0),oy=Math.max(qy,0),len=Math.hypot(ox,oy),dist=len+Math.min(Math.max(qx,qy),0)-r;
+  let nx=0,ny=0;if(len>0){nx=ox/len;ny=oy/len}else if(qx>qy)nx=1;else ny=1;
+  const t=Math.min(Math.max(1+dist/bezel,0),1),k=t*t,i=(y*w+x)*4;
+  img.data[i]=128-Math.sign(px)*nx*k*127;img.data[i+1]=128-Math.sign(py)*ny*k*127;img.data[i+2]=128;img.data[i+3]=255}
+ ctx.putImageData(img,0,0);return c.toDataURL()}
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+function glass(btn){
+  if(!svg)svg=el("svg",{width:0,height:0,"aria-hidden":"true",style:"position:absolute"},document.body);
+  const id="n8lg-"+(N++),f=el("filter",{id,x:0,y:0,filterUnits:"userSpaceOnUse","color-interpolation-filters":"sRGB"},svg);
+  let lw=0,lh=0;
+  new ResizeObserver(()=>{const w=btn.offsetWidth,h=btn.offsetHeight;if(!w||!h||(w===lw&&h===lh))return;lw=w;lh=h;
+    const r=Math.min(parseFloat(getComputedStyle(btn).borderTopLeftRadius)||0,w/2,h/2);
+    f.replaceChildren();f.setAttribute("width",w);f.setAttribute("height",h);
+    el("feImage",{href:makeMap(w,h,r),x:0,y:0,width:w,height:h,result:"map"},f);
+    [[34,"1 0 0 0 0  0 0 0 0 0  0 0 0 0 0","r"],[30,"0 0 0 0 0  0 1 0 0 0  0 0 0 0 0","g"],[26,"0 0 0 0 0  0 0 0 0 0  0 0 1 0 0","b"]].forEach(([s,row,ch])=>{
+      el("feDisplacementMap",{in:"SourceGraphic",in2:"map",scale:s,xChannelSelector:"R",yChannelSelector:"G",result:"d"+ch},f);
+      el("feColorMatrix",{in:"d"+ch,type:"matrix",values:row+"  0 0 0 1 0",result:ch},f)});
+    el("feBlend",{in:"r",in2:"g",mode:"screen",result:"rg"},f);el("feBlend",{in:"rg",in2:"b",mode:"screen"},f);
+    btn.style.backdropFilter=`url(#${id}) blur(1px) saturate(1.5)`;btn.style.webkitBackdropFilter=btn.style.backdropFilter;
+  }).observe(btn);
+}
+function pull(btn){
+  let x=0,y=0,vx=0,vy=0,tx=0,ty=0,sx=0,sy=0,down=false,raf=0,s=1,vs=0,t0=0;
+  function step(){vx=(vx+(tx-x)*.18)*.76;x+=vx;vy=(vy+(ty-y)*.18)*.76;y+=vy;
+    const held=down||performance.now()-t0<130;vs=(vs+((held?1.07:1)-s)*.14)*.74;s+=vs;
+    const ax=Math.abs(x)/90,ay=Math.abs(y)/90;btn.style.transform=`translate(${x}px,${y}px) scale(${s+ax-ay/2},${s+ay-ax/2})`;
+    if(held||Math.abs(vs)+Math.abs(s-1)>.001||Math.abs(vx)+Math.abs(vy)+Math.abs(x)+Math.abs(y)>.05)raf=requestAnimationFrame(step);else{raf=0;s=1;vs=0;btn.style.transform=""}}
+  const run=()=>{if(!raf)raf=requestAnimationFrame(step)};
+  btn.addEventListener("pointerdown",e=>{down=true;t0=performance.now();sx=e.clientX;sy=e.clientY;try{btn.setPointerCapture(e.pointerId)}catch(_){}run()});
+  btn.addEventListener("pointermove",e=>{if(!down)return;tx=14*Math.tanh((e.clientX-sx)/60);ty=14*Math.tanh((e.clientY-sy)/60)});
+  const up=()=>{down=false;tx=ty=0;run()};let cancelled=false;
+  btn.addEventListener("pointerdown",()=>{cancelled=false});
+  btn.addEventListener("pointerup",e=>{const b=btn.getBoundingClientRect();cancelled=e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom});
+  btn.addEventListener("click",e=>{if(cancelled&&e.detail){e.stopImmediatePropagation();e.preventDefault()}cancelled=false},true);
+  btn.addEventListener("pointerup",up);btn.addEventListener("pointercancel",up);btn.addEventListener("lostpointercapture",up);
+}
+const SEL=["#n8dFab button","#homeScreen .main-header .header-action:not([style*='display: none'])",".n8d-top button","#n8Profile .acts button","#chatScreen .chat-top button","#chatScreen .send-btn","#chatScreen #sendBtn"].join(",");
+function scan(){
+  document.querySelectorAll(SEL).forEach(b=>{if(b.dataset.lg)return;b.dataset.lg=1;b.classList.add("n8d-glass");
+    b.addEventListener("pointermove",e=>{const r=b.getBoundingClientRect();b.style.setProperty("--x",e.clientX-r.left+"px");b.style.setProperty("--y",e.clientY-r.top+"px")});
+    if(refract)glass(b);if(!calm)pull(b)});
+  const nav=document.querySelector(".n8-nav");
+  if(nav&&!nav.dataset.lg){nav.dataset.lg=1;nav.classList.add("n8d-glass");if(refract)glass(nav)}
+}
+new MutationObserver(()=>{clearTimeout(scan.t);scan.t=setTimeout(scan,60)}).observe(document.body,{childList:true,subtree:true});
+scan();setInterval(scan,1500);
+})();
 </script>
 </body>
 </html>
