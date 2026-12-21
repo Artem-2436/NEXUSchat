@@ -5625,7 +5625,7 @@ if(me)loadPrefs();
 (()=>{
 "use strict";
 // ВСТАВЬТЕ публичный VAPID-ключ (из `npx web-push generate-vapid-keys`). Приватный сюда НЕ класть!
-const VAPID_PUBLIC_KEY="";
+const VAPID_PUBLIC_KEY="BPcJEMckV9CelJO2Epq6nUF0srTTdgEv_hdxyNSnVNrDR-sk227gA5tVPiLEPTQSJwnZr3Nvxz7KiYEEP-HZYtc";
 const vapid=()=>VAPID_PUBLIC_KEY||lsGet("nx_vapid","");
 const supported=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
 const b64ToU8=s=>{const p="=".repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
