@@ -1063,8 +1063,8 @@ html[data-theme=light] .notice{background:#fff;border-color:#0002;color:#111}
    CONFIG
 ===================================================== */
 
-const SUPABASE_URL = "https://ifsokgkfatghsxeoqofl.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_WlIcNs2dJz_Se_wJEXM-FA_5IFGi8OL";
+const SUPABASE_URL = "";
+const SUPABASE_ANON_KEY = "";
 
 let db=null;
 let sessionToken=localStorage.getItem("xs_token")||"";
@@ -5627,7 +5627,7 @@ if(me)loadPrefs();
 (()=>{
 "use strict";
 // ВСТАВЬТЕ публичный VAPID-ключ (из `npx web-push generate-vapid-keys`). Приватный сюда НЕ класть!
-const VAPID_PUBLIC_KEY="BPcJEMckV9CelJO2Epq6nUF0srTTdgEv_hdxyNSnVNrDR-sk227gA5tVPiLEPTQSJwnZr3Nvxz7KiYEEP-HZYtc";
+const VAPID_PUBLIC_KEY="";
 const vapid=()=>VAPID_PUBLIC_KEY||lsGet("nx_vapid","");
 const supported=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
 const b64ToU8=s=>{const p="=".repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
@@ -5844,9 +5844,97 @@ if(me)resync();
 .n8-code{font-family:ui-monospace,Menlo,monospace;word-break:break-all;padding:12px;margin:8px 0;border-radius:13px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.1);user-select:all}.n8-code.small{font-size:11.5px}
 .n8-links button{background:rgba(58,163,217,.14)!important}
 .n8-mini{position:absolute;inset:0;z-index:9999;display:flex;flex-direction:column;background:#0b0b0e;animation:n8SlideR .3s var(--n8-out) both}
-.n8-mini .bar{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(24,24,28,.95)}.n8-mini .bar button{border:0;background:rgba(255,255,255,.1);border-radius:50%;width:34px;height:34px}.n8-mini .bar span{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.n8-mini iframe{flex:1;border:0;background:#fff}
+.n8-mini .bar{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(24,24,28,.95)}.n8-mini .bar button{border:0;background:rgba(255,255,255,.1);border-radius:50%;width:34px;height:34px}.n8-mini .bar span{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.n8-mhint{padding:6px 12px;font-size:11.5px;color:var(--muted);background:rgba(24,24,28,.95)}.n8-mini .bar span{flex:1}.n8-mini iframe{flex:1;border:0;background:#fff}
 .n8-set{padding:6px 16px}.n8-set h4{margin:14px 0 4px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
 @media (prefers-reduced-motion:reduce){.screen:not(.hidden),#chatScreen:not(.hidden),.overlay .sheet,.nx-pop{animation:none!important}}
+/* ===== v2.8 · 4 вкладки, жидкая линза, профиль, согласие ===== */
+.n8-nav{display:flex!important;align-items:stretch;justify-content:space-between;gap:0;padding:6px!important;height:auto!important;min-height:66px;border-radius:34px!important;overflow:visible;position:fixed;left:14px!important;right:14px!important;
+  background:rgba(22,22,27,.55)!important;backdrop-filter:blur(26px) saturate(1.8)!important;-webkit-backdrop-filter:blur(26px) saturate(1.8)!important;
+  border:1px solid rgba(255,255,255,.12)!important;box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.04)!important}
+.n8-nav .nav-item{flex:1;position:relative;z-index:2;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:transparent!important;color:rgba(255,255,255,.58);padding:6px 0!important;-webkit-tap-highlight-color:transparent;transition:color .3s,transform .35s var(--n8-spring)}
+.n8-nav .nav-item:active{transform:scale(.9)}
+.n8-nav .nav-item.active{color:var(--c)!important;transform:none!important}
+.n8-nav .nav-icon{position:relative;width:26px;height:26px;display:grid;place-items:center}
+.n8-nav .nav-icon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:filter .3s}
+.n8-nav .nav-item.active .nav-icon svg{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--c) 70%,transparent))}
+.n8-nav .n8-l{font-size:11px;font-weight:600;letter-spacing:.1px}
+/* линза */
+.n8-lens{position:absolute;left:0;top:6px;bottom:6px;z-index:1;border-radius:28px;pointer-events:none;will-change:transform,width;
+  transition:transform .5s cubic-bezier(.34,1.35,.4,1),width .5s cubic-bezier(.34,1.35,.4,1);
+  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 55%,rgba(255,255,255,.12));
+  backdrop-filter:blur(3px) saturate(1.9) brightness(1.22);-webkit-backdrop-filter:blur(3px) saturate(1.9) brightness(1.22);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -1.5px 0 rgba(255,255,255,.18),inset 0 0 18px color-mix(in srgb,var(--c,#fff) 28%,transparent),0 6px 22px rgba(0,0,0,.35),0 0 26px color-mix(in srgb,var(--c,#fff) 24%,transparent);
+  border:1px solid rgba(255,255,255,.22)}
+@supports (backdrop-filter:url(#a)){.n8-lens{backdrop-filter:url(#n8Lens) blur(1px) saturate(1.9) brightness(1.2)}}
+.n8-lens i{position:absolute;left:14%;right:14%;top:3px;height:42%;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0));opacity:.32}
+.n8-lens.go{animation:n8Stretch .5s cubic-bezier(.3,1.2,.4,1)}
+@keyframes n8Stretch{0%{filter:none}35%{filter:brightness(1.25);scale:1.16 .9}100%{scale:1 1}}
+/* вспышка из точек за иконкой */
+.n8-burst{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:-1}
+.n8-burst s{position:absolute;left:0;top:0;width:var(--z);height:var(--z);margin:calc(var(--z)/-2);border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c);opacity:0;animation:n8Dot .72s var(--d) cubic-bezier(.15,.8,.3,1) forwards}
+@keyframes n8Dot{0%{opacity:1;transform:translate(0,0) scale(.4)}60%{opacity:.95}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1)}}
+.n8-burst .halo{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,var(--c) 1.1px,transparent 1.7px) 0 0/5px 5px;-webkit-mask-image:radial-gradient(circle,#000 10%,transparent 70%);mask-image:radial-gradient(circle,#000 10%,transparent 70%);opacity:0;animation:n8Halo .8s ease-out forwards}
+@keyframes n8Halo{0%{opacity:0;transform:scale(.3)}35%{opacity:.95}100%{opacity:0;transform:scale(1.7)}}
+.pop-chats{animation:n8wig .6s var(--n8-spring)}.pop-contacts{animation:n8nod .55s var(--n8-spring)}.pop-settings{animation:n8spin .7s cubic-bezier(.3,1.3,.4,1)}.pop-profile{animation:n8bnc .6s var(--n8-spring)}
+@keyframes n8wig{0%{transform:scale(.7) rotate(-14deg)}50%{transform:scale(1.2) rotate(8deg)}100%{transform:none}}
+@keyframes n8nod{0%{transform:translateY(5px) scale(.8)}55%{transform:translateY(-4px) scale(1.15)}100%{transform:none}}
+@keyframes n8spin{0%{transform:rotate(-120deg) scale(.75)}70%{transform:rotate(14deg) scale(1.15)}100%{transform:none}}
+@keyframes n8bnc{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:none}}
+/* направление переключения страниц */
+#homeScreen[data-dir=r] .nx-anim,#homeScreen[data-dir=r] #n8Profile{animation:n8pgR .42s var(--n8-out) both}
+#homeScreen[data-dir=l] .nx-anim,#homeScreen[data-dir=l] #n8Profile{animation:n8pgL .42s var(--n8-out) both}
+@keyframes n8pgR{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
+@keyframes n8pgL{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
+/* страница профиля */
+#n8Profile{display:none;overflow-y:auto;padding-bottom:120px}
+#homeScreen[data-tab=profile] #n8Profile{display:block}
+#homeScreen[data-tab=profile] :is(#stories,.list-search,.filters-wrap,#chatList,#nxTabAction,#n7ArchBar,#nxContacts,#nxSettings){display:none!important}
+.n8-hero{position:relative;min-height:330px;overflow:hidden;border-radius:0 0 30px 30px;display:flex;flex-direction:column;justify-content:flex-end}
+.n8-hero .bgav{position:absolute;inset:-30px;filter:blur(26px) saturate(1.3);transform:scale(1.2);font-size:140px;display:grid;place-items:center;background:linear-gradient(135deg,#1e3a5f,#2b6a5a)}
+.n8-hero .bgav img{width:100%;height:100%;object-fit:cover}
+.n8-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.62))}
+.n8-hero .who{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:56px;gap:2px;text-align:center}
+.n8-hero .big{width:104px;height:104px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:52px;background:rgba(255,255,255,.12);box-shadow:0 0 0 3px rgba(255,255,255,.2),0 10px 30px rgba(0,0,0,.4);animation:n8Pop .5s var(--n8-spring) both}
+.n8-hero .big img{width:100%;height:100%;object-fit:cover}
+.n8-hero h2{margin:8px 0 0;font-size:24px}.n8-hero small{color:rgba(255,255,255,.7)}
+.n8-hero .acts{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:16px 14px 16px}
+.n8-hero .acts button{border:0;border-radius:18px;padding:11px 4px;background:rgba(255,255,255,.14);backdrop-filter:blur(14px);color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;transition:transform .25s var(--n8-spring)}
+.n8-hero .acts button:active{transform:scale(.92)}.n8-hero .acts i{font-style:normal;font-size:20px}
+.n8-card{margin:12px 14px 0;border-radius:22px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.06);overflow:hidden}
+.n8-r{padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.05)}.n8-r:last-child{border:0}.n8-r b{display:block;font-weight:500;word-break:break-word}.n8-r small{color:var(--muted);font-size:12.5px}
+.n8-row{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:11px 14px;border:0;background:transparent;color:inherit;border-bottom:1px solid rgba(255,255,255,.05);transition:background .15s}
+.n8-row:active{background:rgba(255,255,255,.07)}.n8-row:last-child{border:0}
+.n8-row i{font-style:normal;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:18px;background:var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.n8-row div{flex:1;min-width:0}.n8-row b{display:block;font-weight:600;font-size:15.5px}.n8-row small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}.n8-row s{color:var(--muted);text-decoration:none;font-size:20px}
+.n8-foot{text-align:center;color:var(--muted);font-size:12px;margin:18px 0}
+.n8-stop{margin:12px 14px;border-radius:22px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.06);overflow:hidden}
+.nx-card.n8-hl{animation:n8Flash 1.4s ease}
+#nxSettings .nx-card{border-radius:22px!important}
+
+.n8-nav .nav-item .n8-l{display:block!important;opacity:1!important;position:static!important;transform:none!important;max-height:none!important;font-size:11px!important;line-height:1.1}
+.n8-nav .nav-item .nav-icon{margin:0!important}
+
+.n8-nav .nav-item{height:auto!important;min-height:54px!important;max-height:none!important;overflow:visible!important}.n8-nav .nav-item .n8-l{flex:none!important;height:auto!important;min-height:12px;overflow:visible!important;white-space:nowrap}
+/* согласие */
+.n8-consent{display:flex;gap:10px;align-items:flex-start;margin:4px 2px 12px;font-size:12.5px;line-height:1.4;color:#c9cbd2;text-align:left;cursor:pointer}
+.n8-consent input{position:absolute;opacity:0;pointer-events:none}
+.n8-consent .box{flex:none;width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(255,255,255,.35);display:grid;place-items:center;transition:all .25s var(--n8-spring);margin-top:1px}
+.n8-consent .box svg{width:16px;height:16px;fill:none;stroke:#04211a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .3s .05s}
+.n8-consent input:checked+.box{background:linear-gradient(135deg,var(--n8-acc),var(--n8-acc2));border-color:transparent;transform:scale(1.08)}
+.n8-consent input:checked+.box svg{stroke-dashoffset:0}
+.n8-consent a{color:var(--n8-acc2);text-decoration:underline;text-underline-offset:2px}
+.n8-consent.shake{animation:n8Shake .45s}
+@keyframes n8Shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.n8-legal{position:fixed;inset:0;z-index:100000;background:#0b0b0e;display:flex;flex-direction:column;animation:n8SlideR .3s var(--n8-out) both}
+.n8-legal.out{animation:none;transform:translateX(100%);transition:transform .22s ease-in}
+.n8-lbar{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;background:rgba(24,24,28,.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.06)}
+.n8-lbar button{border:0;background:rgba(255,255,255,.1);color:var(--n8-acc2);border-radius:14px;padding:8px 12px;font-weight:600}
+.n8-lbody{flex:1;overflow-y:auto;padding:16px 18px 40px;line-height:1.55;font-size:14.5px;color:#d6d7dc}
+.n8-lbody h4{margin:18px 0 4px;font-size:15.5px;color:#fff}.n8-lbody p,.n8-lbody ul{margin:4px 0}.n8-lbody ul{padding-left:20px}.n8-d,.n8d-date{color:var(--muted);font-size:12.5px}
+.n8-lsw{display:flex;gap:8px;margin-top:24px}.n8-lsw button{flex:1;border:1px solid rgba(255,255,255,.12);background:transparent;color:#fff;border-radius:14px;padding:11px}.n8-lsw button.on{background:rgba(94,201,168,.2);border-color:var(--n8-acc)}
+.n8-check input[type=checkbox]{appearance:none;-webkit-appearance:none;width:44px!important;height:26px!important;border-radius:14px;background:rgba(255,255,255,.18);position:relative;transition:background .25s;flex:none}
+.n8-check input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .3s var(--n8-spring)}
+.n8-check input[type=checkbox]:checked{background:var(--n8-acc)}.n8-check input[type=checkbox]:checked::after{transform:translateX(18px)}
 </style>
 <script id="n8Core">
 /* ===== NEXUS chat v2.8 · ядро: блокировки, права, BotFather, конструктор команд, единый конвейер ===== */
@@ -6048,8 +6136,8 @@ window.n8OpenLink=(url,title)=>{
 };
 window.n8MiniApp=url=>{
   closeOverlay();const w=document.createElement("div");w.className="n8-mini";
-  w.innerHTML=`<div class="bar"><button onclick="this.closest('.n8-mini').remove()">✕</button><span></span></div><iframe sandbox="allow-scripts allow-forms allow-popups allow-same-origin" referrerpolicy="no-referrer"></iframe>`;
-  w.querySelector("span").textContent=url;w.querySelector("iframe").src=url;$("app").append(w);
+  w.innerHTML=`<div class="bar"><button onclick="this.closest('.n8-mini').remove()">✕</button><span></span><button class="ext" title="Открыть в браузере">↗</button></div><div class="n8-mhint">Страница не появилась? Многие сайты запрещают показ внутри чужих приложений — нажмите ↗, чтобы открыть в браузере.</div><iframe sandbox="allow-scripts allow-forms allow-popups allow-same-origin" referrerpolicy="no-referrer"></iframe>`;
+  w.querySelector("span").textContent=url;w.querySelector(".ext").onclick=()=>window.open(url,"_blank","noopener");w.querySelector("iframe").src=url;$("app").append(w);
 };
 const _hm=nxMsgHTML;
 nxMsgHTML=function(m,multi){
@@ -6412,6 +6500,178 @@ new MutationObserver(()=>{
   if(c.owner_id!==me.id)h+=`<button class="n6-card n6-link n8-info" onclick="n8Report()"><i>🚩</i><div><b>Пожаловаться</b><small>Сообщить о нарушении правил</small></div><s>›</s></button>`;
   if(h)foot.insertAdjacentHTML("beforebegin",h);
 }).observe(document.body,{childList:true,subtree:true});
+})();
+
+</script>
+
+<script id="n8cCore">
+/* ===== NEXUS chat v2.8 · согласие с документами, 4 вкладки с «жидкой линзой», профиль, настройки ===== */
+(()=>{
+const LEGAL={version:"2026-12-21",operator:"Vinget (проект XCORTEX)",contact:""};
+const E=esc;
+const contact=()=>LEGAL.contact?E(LEGAL.contact):"через кнопку «Пожаловаться» в приложении";
+const DOCS={
+privacy:{title:"Политика конфиденциальности",html:()=>`
+<p class="n8d-date">Версия от 21.12.2026</p>
+<h4>1. Кто мы</h4><p>Оператор сервиса NEXUS chat — ${LEGAL.operator} (далее — «Оператор»). Политика объясняет, какие данные мы обрабатываем и зачем. Пользуясь сервисом, вы соглашаетесь с ней.</p>
+<h4>2. Какие данные обрабатываются</h4><ul><li><b>Данные аккаунта:</b> логин, отображаемое имя, пароль (хранится в виде хеша), аватар, описание профиля, дата регистрации.</li><li><b>Контент:</b> сообщения, медиафайлы, голосовые и видеосообщения, статусы, истории, опросы и голоса в них, реакции, закладки.</li><li><b>Технические данные:</b> идентификаторы сессий, тип браузера и устройства, настройки интерфейса, подписки на push-уведомления.</li><li><b>Служебные данные:</b> журнал действий модерации, жалобы, запись о принятии этих документов.</li></ul>
+<h4>3. Для чего мы используем данные</h4><p>Чтобы создать и защищать аккаунт, доставлять сообщения и уведомления, работать ботам и каналам, предотвращать спам и нарушения правил, рассматривать жалобы, улучшать работу сервиса и исполнять требования закона.</p>
+<h4>4. Основания обработки</h4><p>Ваше согласие, которое вы даёте, отметив галочку при регистрации или входе, а также необходимость исполнить пользовательское соглашение и требования закона.</p>
+<h4>5. Шифрование и безопасность</h4><p>Личные переписки могут шифроваться на вашем устройстве (ECDH P-256, AES-GCM-256): такие сообщения Оператор прочитать не может. Группы, каналы и сообщения ботов не шифруются сквозным образом и доступны Оператору и модераторам для обеспечения безопасности. Мы применяем ограничения доступа к базе данных, но абсолютную защиту гарантировать невозможно.</p>
+<h4>6. Кому передаются данные</h4><p>Мы не продаём данные. Они хранятся у поставщика инфраструктуры (облачная база данных и хранилище файлов), могут передаваться по требованию уполномоченных органов. Содержимое групп, каналов и публичного профиля видят другие пользователи согласно вашим настройкам.</p>
+<h4>7. Боты и Mini App</h4><p>Боты создаются пользователями. Бот получает сообщения, которые адресованы ему или отправлены в чат, где он состоит. Ссылки и Mini App открывают сторонние сайты: их политика вам неизвестна нам, действуйте осторожно. Токен бота — секрет владельца, не передавайте его другим.</p>
+<h4>8. Срок хранения</h4><p>Данные хранятся, пока существует аккаунт, и удаляются или обезличиваются после его удаления, кроме информации, которую нужно сохранить по закону или для защиты от злоупотреблений.</p>
+<h4>9. Ваши права</h4><p>Вы вправе получить сведения об обработке, исправить данные, удалить контент и аккаунт, отозвать согласие. Для этого свяжитесь с Оператором ${contact()}. Отзыв согласия означает прекращение использования сервиса.</p>
+<h4>10. Дети</h4><p>Сервис предназначен для лиц, достигших 14 лет. Если вам меньше 14, пользуйтесь им только с согласия родителей или законного представителя.</p>
+<h4>11. Изменения</h4><p>Мы можем обновлять Политику. Новая версия вступает в силу с момента публикации; при существенных изменениях мы попросим подтвердить согласие заново.</p>
+<h4>12. Контакты</h4><p>По вопросам персональных данных: ${contact()}.</p>`},
+terms:{title:"Правила использования платформы",html:()=>`
+<p class="n8d-date">Версия от 21.12.2026</p>
+<h4>1. Общие положения</h4><p>Эти правила — соглашение между вами и Оператором (${LEGAL.operator}). Регистрируясь или входя в NEXUS chat, вы подтверждаете, что прочитали их, согласны и обладаете необходимой дееспособностью.</p>
+<h4>2. Аккаунт</h4><p>Вы отвечаете за сохранность пароля и за действия под своим аккаунтом. Нельзя передавать аккаунт, выдавать себя за другого человека или регистрировать аккаунты для обхода блокировок.</p>
+<h4>3. Что запрещено</h4><ul><li>Незаконный контент, призывы к насилию, экстремизм, терроризм;</li><li>контент с сексуальной эксплуатацией несовершеннолетних;</li><li>травля, угрозы, раскрытие чужих личных данных без согласия;</li><li>мошенничество, фишинг, вредоносные программы и ссылки;</li><li>спам, массовые рассылки, накрутка;</li><li>нарушение авторских прав и иных прав третьих лиц;</li><li>попытки взлома, обхода ограничений, нагрузки на сервис;</li><li>боты, которые собирают данные пользователей без их ведома или вводят в заблуждение.</li></ul>
+<h4>4. Контент пользователей</h4><p>Вы отвечаете за публикуемое. Вы сохраняете права на свой контент и даёте Оператору право хранить и показывать его другим пользователям в рамках работы сервиса.</p>
+<h4>5. Каналы, группы и боты</h4><p>Владельцы и администраторы отвечают за правила своих сообществ и ботов. Владелец бота отвечает за его работу и за защиту токена.</p>
+<h4>6. Модерация и меры</h4><p>Оператор вправе без предварительного уведомления: скрыть или удалить контент, ограничить возможность писать в отдельных чатах или везде, включить режим «только чтение», заблокировать чат, канал, группу или бота (в этом случае пользователи видят только уведомление о блокировке), применить теневое ограничение видимости сообщений при подозрении на спам и злоупотребление, временно или навсегда заблокировать аккаунт. Меры применяются за нарушение правил, по жалобам и в целях безопасности.</p>
+<h4>7. Жалобы</h4><p>Сообщить о нарушении можно в приложении через пункт «Пожаловаться» в информации о чате. Оператор рассматривает жалобы по мере возможности, ответ или срок не гарантируются.</p>
+<h4>8. Доступность и ответственность</h4><p>Сервис предоставляется «как есть». Оператор не гарантирует бесперебойную работу и сохранность сообщений, не отвечает за контент пользователей и сторонние сайты, на которые ведут ссылки. Важные данные сохраняйте отдельно. В пределах, допустимых законом, ответственность Оператора ограничена.</p>
+<h4>9. Изменения и прекращение</h4><p>Оператор может изменять правила и сервис. Продолжая пользоваться сервисом после публикации новой версии, вы принимаете её. Вы можете перестать пользоваться сервисом и удалить аккаунт в любой момент.</p>
+<h4>10. Применимое право</h4><p>Отношения регулируются законодательством Российской Федерации.</p>
+<h4>11. Связь</h4><p>Вопросы по правилам: ${contact()}.</p>`}
+};
+window.n8Legal=function(k,back){
+  const d=DOCS[k];if(!d)return;
+  const hold=document.createElement("div");hold.className="n8-legal";
+  hold.innerHTML=`<div class="n8-lbar"><button class="n8-lback">‹ Назад</button><b>${d.title}</b></div><div class="n8-lbody">${d.html()}
+   <div class="n8-lsw"><button data-k="privacy" class="${k==="privacy"?"on":""}">Конфиденциальность</button><button data-k="terms" class="${k==="terms"?"on":""}">Правила</button></div></div>`;
+  hold.querySelector(".n8-lback").onclick=()=>{hold.classList.add("out");setTimeout(()=>hold.remove(),220)};
+  hold.querySelectorAll(".n8-lsw button").forEach(b=>b.onclick=()=>{hold.remove();n8Legal(b.dataset.k)});
+  document.body.append(hold);
+};
+
+/* ---------- галочка согласия ---------- */
+const okKey="n8_consent_v";
+const accepted=()=>{try{return localStorage.getItem(okKey)===LEGAL.version}catch(e){return false}};
+function addConsent(){
+  const card=document.querySelector("#authScreen .auth-card");if(!card||$("n8Consent"))return;
+  const row=document.createElement("label");row.id="n8Consent";row.className="n8-consent";
+  row.innerHTML=`<input type="checkbox" id="n8ConsentBox" ${accepted()?"checked":""}><span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+   <span class="txt">Я принимаю <a href="#" data-k="privacy">Политику конфиденциальности</a> и <a href="#" data-k="terms">Правила использования платформы</a></span>`;
+  row.querySelectorAll("a").forEach(a=>a.onclick=e=>{e.preventDefault();e.stopPropagation();n8Legal(a.dataset.k)});
+  const btn=card.querySelector(".form-button");card.insertBefore(row,btn);
+  $("n8ConsentBox").onchange=()=>row.classList.remove("shake");
+}
+addConsent();
+const _auth=authenticate;
+authenticate=async function(mode){
+  const box=$("n8ConsentBox");
+  if(box&&!box.checked){
+    $("authError").textContent="Чтобы продолжить, примите Политику конфиденциальности и Правила использования.";
+    const r=$("n8Consent");r.classList.remove("shake");void r.offsetWidth;r.classList.add("shake");try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+    return;
+  }
+  try{localStorage.setItem(okKey,LEGAL.version);localStorage.setItem("n8_consent_pending","1")}catch(e){}
+  return _auth.apply(this,arguments);
+};
+const _ls=loginSuccess;
+loginSuccess=async function(p){
+  const r=await _ls.apply(this,arguments);
+  try{if(localStorage.getItem("n8_consent_pending")==="1"){const x=await db.rpc("nx8_consent",{p_version:LEGAL.version,p_ua:navigator.userAgent});if(!x.error)localStorage.removeItem("n8_consent_pending")}}catch(e){}
+  return r;
+};
+
+/* ---------- 4 вкладки ---------- */
+const TABS=[
+ {p:"chats",l:"Чаты",c:"#a78bfa",i:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>'},
+ {p:"contacts",l:"Контакты",c:"#38bdf8",i:'<circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c.5-3.8 3.6-6 7.5-6s7 2.2 7.5 6"/>'},
+ {p:"settings",l:"Настройки",c:"#fbbf24",i:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>'},
+ {p:"profile",l:"Профиль",c:"#34d399",i:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.2c1.2-2 3.2-3 5.5-3s4.3 1 5.5 3"/>'}
+];
+function buildNav(){
+  const nav=document.querySelector(".bottom-nav");if(!nav||nav.dataset.n8)return;nav.dataset.n8="1";nav.classList.add("n8-nav");
+  nav.innerHTML=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+   <filter id="n8Lens" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+    <feImage href="data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60"><defs><linearGradient id="r" x1="0" x2="1"><stop offset="0" stop-color="#f00"/><stop offset="1" stop-color="#000"/></linearGradient><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f0"/><stop offset="1" stop-color="#000"/></linearGradient></defs><rect width="100" height="60" fill="#000"/><rect width="100" height="60" fill="url(#r)"/><rect width="100" height="60" fill="url(#g)" style="mix-blend-mode:screen"/></svg>')}" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="m"/>
+    <feDisplacementMap in="SourceGraphic" in2="m" scale="10" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
+   <div class="n8-lens"><i></i></div>`+TABS.map(t=>`<button class="nav-item" data-page="${t.p}" style="--c:${t.c}" onclick="navigate('${t.p}')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${t.i}</svg></span><span class="n8-l">${t.l}</span></button>`).join("");
+  nav.classList.add("ready");place(false);
+}
+let curTab="chats";
+function place(anim){
+  const nav=document.querySelector(".n8-nav"),lens=nav?.querySelector(".n8-lens");if(!lens)return;
+  const it=nav.querySelector(`.nav-item[data-page="${curTab}"]`);if(!it)return;
+  const c=getComputedStyle(it).getPropertyValue("--c");
+  lens.style.setProperty("--c",c);
+  lens.style.width=it.offsetWidth+"px";lens.style.transform=`translateX(${it.offsetLeft}px)`;
+  if(anim){lens.classList.remove("go");void lens.offsetWidth;lens.classList.add("go")}
+}
+addEventListener("resize",()=>place(false));
+function burst(it){
+  const t=TABS.find(x=>x.p===it.dataset.page);const ic=it.querySelector(".nav-icon");if(!ic)return;
+  ic.classList.remove("pop-"+t.p);void ic.offsetWidth;ic.classList.add("pop-"+t.p);
+  const b=document.createElement("div");b.className="n8-burst";b.style.setProperty("--c",t.c);
+  let h='<u class="halo"></u>';
+  for(let k=0;k<14;k++){const a=Math.PI*2*k/14+Math.random()*.4,r=20+Math.random()*20;h+=`<s style="--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px;--d:${Math.random()*.12}s;--z:${2+Math.random()*2.6}px"></s>`}
+  b.innerHTML=h;ic.append(b);setTimeout(()=>b.remove(),900);
+}
+const _nav=navigate;
+navigate=function(p){
+  const tab=["channels","groups","bots"].includes(p)?"chats":p;
+  const prev=curTab;
+  if(p==="profile"){
+    curTab="profile";const hs=$("homeScreen");closeOverlay();
+    hs.dataset.dir=TABS.findIndex(t=>t.p===prev)<3?"r":"l";
+    hs.dataset.tab="profile";currentPage="profile";
+    document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page==="profile"));
+    drawProfile();place(prev!=="profile");
+    const it=document.querySelector('.n8-nav .nav-item[data-page="profile"]');if(it&&prev!=="profile")burst(it);
+    return;
+  }
+  const r=_nav.apply(this,arguments);
+  curTab=TABS.some(t=>t.p===tab)?tab:"chats";
+  const hs=$("homeScreen");hs.dataset.dir=TABS.findIndex(t=>t.p===prev)<TABS.findIndex(t=>t.p===curTab)?"r":"l";
+  document.querySelectorAll(".n8-nav .nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===curTab));
+  place(prev!==curTab);
+  if(prev!==curTab){const it=document.querySelector(`.n8-nav .nav-item[data-page="${curTab}"]`);if(it)burst(it)}
+  if(curTab==="settings")setTimeout(settingsTop,30);
+  return r;
+};
+window.addEventListener("load",()=>setTimeout(()=>place(false),300));
+
+/* ---------- страница «Профиль» ---------- */
+function drawProfile(){
+  let box=$("n8Profile");
+  if(!box){box=document.createElement("div");box.className="nx-page";box.id="n8Profile";$("nxSettings").after(box)}
+  if(!me){box.innerHTML="";return}
+  const av=ava(me.avatar_path,me.avatar_emoji||"👤"),since=me.created_at?new Date(me.created_at).toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"}):"—";
+  const tier=me.subscription_tier||me.tier||"";
+  box.innerHTML=`<div class="n8-hero"><div class="bgav">${av}</div><div class="shade"></div>
+    <div class="who"><div class="big" onclick="n7AvaOpen&&n7AvaOpen(me.id,0)">${av}</div><h2>${E(me.display_name||me.username)}${me.verified?' <span class="n8-ver">✔</span>':""}</h2><small>в сети</small></div>
+    <div class="acts"><button onclick="pickAvatar('me',me.id)"><i>📷</i><span>Сменить фото</span></button><button onclick="showProfile()"><i>✏️</i><span>Изменить</span></button><button onclick="navigate('settings')"><i>⚙️</i><span>Настройки</span></button></div></div>
+   <div class="n8-card"><div class="n8-r"><b>@${E(me.username)}</b><small>Имя пользователя</small></div>
+     ${me.bio||me.about?`<div class="n8-r"><b>${E(me.bio||me.about)}</b><small>О себе</small></div>`:""}
+     <div class="n8-r"><b>${since}</b><small>Дата регистрации</small></div>${tier?`<div class="n8-r"><b>${E(tier)}</b><small>Тариф</small></div>`:""}</div>
+   <div class="n8-card rows">
+     <button class="n8-row" onclick="openBotStudio()"><i style="--c:#38bdf8">🤖</i><div><b>Bot Studio</b><small>Боты, команды, токены</small></div><s>›</s></button>
+     <button class="n8-row" onclick="n8Legal('privacy')"><i style="--c:#34d399">🔒</i><div><b>Политика конфиденциальности</b></div><s>›</s></button>
+     <button class="n8-row" onclick="n8Legal('terms')"><i style="--c:#fbbf24">📜</i><div><b>Правила использования</b></div><s>›</s></button>
+     <button class="n8-row" onclick="logout()"><i style="--c:#f87171">↪</i><div><b>Выйти из аккаунта</b></div><s>›</s></button></div>
+   <div class="n8-foot">NEXUS chat v${typeof NX_VER!=="undefined"?NX_VER:"2.8"}</div>`;
+}
+
+/* ---------- настройки в стиле Telegram ---------- */
+function settingsTop(){
+  const box=$("nxSettings");if(!box||box.querySelector(".n8-stop")||!box.querySelector(".nx-hero"))return;
+  const go=t=>()=>{const c=[...box.querySelectorAll(".nx-card")].find(x=>x.querySelector("h3")?.textContent.includes(t));if(c){c.scrollIntoView({behavior:"smooth",block:"start"});c.classList.add("n8-hl");setTimeout(()=>c.classList.remove("n8-hl"),1400)}};
+  const rows=[["#3b82f6","👤","Профиль","Имя, фото, галерея",()=>navigate("profile")],["#22c55e","🔔","Уведомления","Звуки, push, подписка",go("Уведомления")],["#a855f7","🎨","Внешний вид","Тема, цвет, анимации",go("Внешний вид")],["#06b6d4","🆔","Xcortex ID","Единый аккаунт",go("Xcortex")],["#f59e0b","🤖","Боты","Bot Studio, команды",()=>openBotStudio()],["#ef4444","🛡","Конфиденциальность","Политика и правила",()=>n8Legal("privacy")]];
+  const d=document.createElement("div");d.className="n8-stop";
+  rows.forEach(r=>{const b=document.createElement("button");b.className="n8-row";b.innerHTML=`<i style="--c:${r[0]}">${r[1]}</i><div><b>${r[2]}</b><small>${r[3]}</small></div><s>›</s>`;b.onclick=r[4];d.append(b)});
+  box.querySelector(".nx-hero").after(d);
+}
+new MutationObserver(()=>{if(currentPage==="settings")settingsTop()}).observe($("nxSettings"),{childList:true});
+
+buildNav();
+const mo=new MutationObserver(()=>buildNav());mo.observe(document.body,{childList:true,subtree:true});setTimeout(()=>mo.disconnect(),4000);
 })();
 
 </script>
