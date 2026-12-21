@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<!-- NEXUS chat v2.7.0 -->
+<!-- NEXUS chat v2.8.0 -->
 <title>NEXUS chat</title>
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -916,13 +916,13 @@ html[data-theme=light] .notice{background:#fff;border-color:#0002;color:#111}
 }
 </style>
 
-  <!-- [Xcortex AppPacker v2.7.0.9 Auto-Injected Meta] -->
+  <!-- [Xcortex AppPacker v2.8.0 Auto-Injected Meta] -->
   <meta name="description" content="Сверхбыстрый веб-мессенджер нового поколения на протоколе XProto v1 с поддержкой ботов и жидкого стекла.">
   <meta name="keywords" content="NEXUS chat, XProto, Xcortex, мессенджер, веб-приложение, AI">
   <meta name="author" content="Xcortex Lab">
   <meta name="theme-color" content="#050507">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="NEXUS chat (v2.7.0.9)">
+  <meta property="og:title" content="NEXUS chat (v2.8.0)">
   <meta property="og:description" content="Сверхбыстрый веб-мессенджер нового поколения на протоколе XProto v1 с поддержкой ботов и жидкого стекла.">
   <meta property="og:image" content="./demo-banner-og.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -947,7 +947,7 @@ html[data-theme=light] .notice{background:#fff;border-color:#0002;color:#111}
 <section class="screen" id="homeScreen">
   <header class="main-header">
     <div class="brand-avatar">N</div>
-    <div class="brand"><span>NEXUS</span><small>v2.7.0</small></div>
+    <div class="brand"><span>NEXUS</span><small>v2.8.0</small></div>
     <button class="header-action" onclick="openSearch()" aria-label="Поиск">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
         <circle cx="10.8" cy="10.8" r="7.5"/>
@@ -1063,8 +1063,8 @@ html[data-theme=light] .notice{background:#fff;border-color:#0002;color:#111}
    CONFIG
 ===================================================== */
 
-const SUPABASE_URL = "https://ifsokgkfatghsxeoqofl.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_WlIcNs2dJz_Se_wJEXM-FA_5IFGi8OL";
+const SUPABASE_URL = "";
+const SUPABASE_ANON_KEY = "";
 
 let db=null;
 let sessionToken=localStorage.getItem("xs_token")||"";
@@ -2070,7 +2070,7 @@ async function sendMessage(){
     reply_to_text:replyTarget?previewText(replyTarget):null,effect:selectedEffect||null});
   if(error){toast(error.message);return}
   input.value="";input.style.height="auto";afterSend();
-  if(chat.type==="bot")setTimeout(()=>chat.bot_config?.system?handleBotFather(text,chat):handleCustomBot(text,chat),250);
+  if(chat.type==="bot")setTimeout(()=>chat.bot_config?.system?handleBotFather(text,chat):n8BotDM(text,chat,id),250);
 }
 function replyMessage(id){
   closeOverlay();replyTarget=messages.find(m=>m.id===id);if(!replyTarget)return;
@@ -2509,7 +2509,7 @@ async function sendMessage(){
     view.sending=false;view.status="sent";
     pending=pending.filter(m=>m.id!==id);
     if(activeChat?.id===chat.id){messages=messages.map(m=>m.id===id?view:m);renderMessages(true);startCooldown();ping()}
-    if(chat.type==="bot")setTimeout(()=>chat.bot_config?.system?handleBotFather(text,chat):handleCustomBot(text,chat),250);
+    if(chat.type==="bot")setTimeout(()=>chat.bot_config?.system?handleBotFather(text,chat):n8BotDM(text,chat,id),250);
   }catch(e){
     pending=pending.filter(m=>m.id!==id);messages=messages.filter(m=>m.id!==id);renderMessages(false);
     emit("drop",{id});if(!input.value)input.value=text;toast(e.message||"Не отправлено");
@@ -2917,7 +2917,7 @@ init();
    NEXUS chat v2.5.1 — слой обновления поверх Xsocial (все таблицы xs_* сохранены)
    Весь пользовательский текст в новом коде выводится через textContent.
 =================================================================== */
-const NX_VER="2.7.0";
+const NX_VER="2.8.0";
 const lsGet=(k,d="")=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const lsJSON=(k,d)=>{try{const v=JSON.parse(lsGet(k,""));return v??d}catch(e){return d}};
@@ -3653,7 +3653,7 @@ sendMessage=async function(){
     if(!ins?.length&&!me.shadow_ban)throw new Error("Сообщение НЕ записано в базу: его отбросил триггер или скрыла политика xs_messages. Выполни SQL-диагностику.");
     view.sending=false;view.status="sent";pending=pending.filter(m=>m.id!==id);
     if(activeChat?.id===chat.id){messages=messages.map(m=>m.id===id?view:m);renderMessages(true);startCooldown();ping()}
-    if(chat.type==="bot")setTimeout(()=>chat.bot_config?.system?handleBotFather(text,chat):handleCustomBot(text,chat),250);
+    if(chat.type==="bot")setTimeout(()=>chat.bot_config?.system?handleBotFather(text,chat):n8BotDM(text,chat,id),250);
     else nxBotCommand(chat,text,id,replyUid);
   }catch(e){
     pending=pending.filter(m=>m.id!==id);messages=messages.filter(m=>m.id!==id);renderMessages(false);
@@ -4813,7 +4813,7 @@ html[data-theme=light] .n6-ok{color:#177a43}html[data-theme=light] .n6-no{color:
    Приватные чаты, заявки, инвайты, экран информации по «⋮», закреп.
    Модуль подключается последним и только оборачивает существующие функции. */
 (()=>{
-const VER="2.7.0";window.NEXUS_VERSION=VER;
+const VER="2.8.0";window.NEXUS_VERSION=VER;
 const n6={reqs:[],rows:[],count:null,join:null,inviteTried:false,memberIds:new Set()};
 window.n6=n6;
 const isGC=c=>!!c&&["group","channel"].includes(c.type);
@@ -5627,7 +5627,7 @@ if(me)loadPrefs();
 (()=>{
 "use strict";
 // ВСТАВЬТЕ публичный VAPID-ключ (из `npx web-push generate-vapid-keys`). Приватный сюда НЕ класть!
-const VAPID_PUBLIC_KEY="BPcJEMckV9CelJO2Epq6nUF0srTTdgEv_hdxyNSnVNrDR-sk227gA5tVPiLEPTQSJwnZr3Nvxz7KiYEEP-HZYtc";
+const VAPID_PUBLIC_KEY="";
 const vapid=()=>VAPID_PUBLIC_KEY||lsGet("nx_vapid","");
 const supported=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
 const b64ToU8=s=>{const p="=".repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
@@ -5732,6 +5732,685 @@ loginSuccess=async function(){
 };
 if(me)resync();
 })();
+</script>
+
+<style id="n8Style">
+/* ===== NEXUS chat v2.8 · Telegram-стиль + Liquid Glass ===== */
+:root{--n8-acc:#5ec9a8;--n8-acc2:#3aa3d9;--n8-me:linear-gradient(135deg,#2f7d6a,#2a6f9c);--n8-them:rgba(255,255,255,.075);--n8-spring:cubic-bezier(.2,.9,.25,1.15);--n8-out:cubic-bezier(.22,.8,.2,1)}
+/* плавные переходы между экранами */
+.screen:not(.hidden){animation:n8Slide .32s var(--n8-out) both}
+#chatScreen:not(.hidden){animation:n8SlideR .34s var(--n8-out) both}
+@keyframes n8Slide{from{opacity:.0;transform:translateX(-14px) scale(.992)}to{opacity:1;transform:none}}
+@keyframes n8SlideR{from{opacity:.2;transform:translateX(42px)}to{opacity:1;transform:none}}
+.overlay .sheet{animation:n8Sheet .34s var(--n8-spring) both}
+@keyframes n8Sheet{from{transform:translateY(60px);opacity:.3}to{transform:none;opacity:1}}
+/* шапка списка: как в Telegram — крупный заголовок, стеклянная панель */
+#app .main-header{backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);background:rgba(14,14,16,.72);border-bottom:1px solid rgba(255,255,255,.05)}
+#app .brand span{letter-spacing:.2px;font-weight:700}
+#app .list-search{border-radius:22px;background:rgba(255,255,255,.07);border:0;height:40px}
+/* папки-вкладки с подчёркиванием */
+#app .filters-wrap{border-bottom:1px solid rgba(255,255,255,.06)}
+#app .filters{gap:2px;padding:0 8px}
+#app .filter{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--muted);font-weight:600;padding:11px 12px 10px;position:relative;transition:color .2s}
+#app .filter::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--n8-acc);transform:scaleX(0);transition:transform .28s var(--n8-spring)}
+#app .filter.active{color:var(--n8-acc)}
+#app .filter.active::after{transform:scaleX(1)}
+#app .filter-count{background:var(--n8-acc);color:#06241c;border-radius:10px;padding:1px 6px;font-size:11px;margin-left:4px}
+#app .filters,#app .filters-wrap{background:transparent!important;border-radius:0!important;box-shadow:none!important}#app .filters .filter,#app .filters .filter.active{background:transparent!important;box-shadow:none!important;border:0!important}
+#app .bottom-nav{background:rgba(24,24,28,.9)!important}
+/* строки чатов */
+#app .chat-row{padding:9px 14px;gap:12px;border-radius:0;background:transparent!important;border:0!important;box-shadow:none!important;position:relative;transition:background .15s}
+#app .chat-row:active{background:rgba(255,255,255,.06)!important;transform:none}
+#app .chat-row::after{content:"";position:absolute;left:78px;right:0;bottom:0;height:1px;background:rgba(255,255,255,.05)}
+#app .chat-avatar{width:56px;height:56px;border-radius:50%;flex:none}
+#app .chat-avatar .avatar-inner{border-radius:50%}
+#app .chat-title .name{font-weight:650;font-size:16.5px}
+#app .chat-time{font-size:12px;color:var(--muted)}
+#app .chat-preview{color:var(--muted)}
+#app .unread{background:var(--n8-acc);color:#06241c;border-radius:12px}
+.n8-ver{color:#58b8ff;font-size:12px;margin-left:4px}
+.chat-row.n8-chat-blocked{opacity:.62}
+.chat-row.n8-chat-blocked .chat-preview{color:#ff7b7b}
+/* нижняя навигация — плавающая пилюля */
+#app .bottom-nav{left:12px;right:12px;bottom:calc(10px + var(--safe-bottom));width:auto;border-radius:30px;background:rgba(28,28,32,.72);backdrop-filter:blur(26px) saturate(1.7);-webkit-backdrop-filter:blur(26px) saturate(1.7);border:1px solid rgba(255,255,255,.09);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#app .nav-item{transition:transform .25s var(--n8-spring),color .2s}
+#app .nav-item.active{color:var(--n8-acc);transform:translateY(-2px)}
+#app .nav-item.active .nav-icon{filter:drop-shadow(0 0 8px rgba(94,201,168,.55))}
+/* экран переписки */
+#chatScreen .chat-top{backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);background:rgba(16,16,19,.78);border-bottom:1px solid rgba(255,255,255,.05)}
+#chatScreen .chat-top-avatar{border-radius:50%}
+#chatScreen .message-list{background:
+  radial-gradient(circle at 20% 15%,rgba(94,201,168,.07),transparent 40%),radial-gradient(circle at 85% 80%,rgba(58,163,217,.08),transparent 45%),
+  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none' stroke='%23ffffff' stroke-opacity='.035' stroke-width='1.4' stroke-linecap='round'><circle cx='20' cy='22' r='6'/><path d='M62 18l8 8m0-8l-8 8'/><path d='M96 20c4-6 12-2 8 5s-8 8-8 8-8-1-8-8 4-9 8-5z'/><rect x='14' y='72' width='14' height='10' rx='3'/><path d='M60 78h18m-9-9v18'/><path d='M98 76l6 10h-12z'/></svg>"),#0b0b0e}
+#app .message-row{margin:2px 0}
+#app .message-bubble{border-radius:18px;padding:7px 11px 6px;box-shadow:0 1px 1px rgba(0,0,0,.25)}
+#app .message-row.theirs .message-bubble{background:#1f2024;border:0;border-bottom-left-radius:5px}
+#app .message-row.mine .message-bubble{background:var(--n8-me);border:0;border-bottom-right-radius:5px}
+#app .message-row.mine .message-footer{color:rgba(255,255,255,.7)}
+.message-row.nx-pop .message-bubble,.nx-pop{animation:n8Pop .34s var(--n8-spring) both}
+@keyframes n8Pop{from{transform:translateY(14px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+.n8-flash .message-bubble{animation:n8Flash 1.8s ease}
+@keyframes n8Flash{0%,60%{box-shadow:0 0 0 3px rgba(94,201,168,.55)}100%{box-shadow:none}}
+/* композер: пилюля */
+#app .composer-row{align-items:flex-end;gap:8px}
+#app .composer-input{border-radius:22px;background:#1c1d21;border:1px solid rgba(255,255,255,.06);padding:11px 16px}
+#app .send-button{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--n8-acc),var(--n8-acc2));color:#04211a;box-shadow:0 6px 18px rgba(58,163,217,.35);transition:transform .2s var(--n8-spring)}
+#app .send-button:active{transform:scale(.86) rotate(-12deg)}
+/* плашки */
+.n8-plaque{margin:18vh auto 0;max-width:300px;text-align:center;padding:26px 22px;border-radius:26px;background:rgba(255,80,80,.09);border:1px solid rgba(255,100,100,.28);backdrop-filter:blur(14px);animation:n8Pop .45s var(--n8-spring) both}
+.n8-plaque .ic{font-size:44px;margin-bottom:6px}.n8-plaque b{font-size:18px;display:block;color:#ff8a8a}.n8-plaque p{margin:8px 0 0;color:#cfcfd4;font-size:14px;line-height:1.45}
+.n8-plaque.adm{margin:8px auto 14px;max-width:none;padding:12px 16px;border-radius:16px;text-align:left}.n8-plaque.adm b{font-size:14px}.n8-plaque.adm p{font-size:12.5px;margin-top:4px}
+.n8-plaque.welcome{margin:10px auto 16px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+.n8-plaque.welcome b{color:var(--text)}.n8-plaque.welcome small{display:block;color:var(--muted);margin-top:2px}
+.n8-plaque .av{width:78px;height:78px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-size:38px;background:rgba(255,255,255,.07);overflow:hidden}.n8-plaque .av img{width:100%;height:100%;object-fit:cover}
+.n8-start{margin-top:16px;width:100%;border:0;border-radius:16px;padding:13px;font-weight:700;color:#04211a;background:linear-gradient(135deg,var(--n8-acc),var(--n8-acc2));box-shadow:0 8px 24px rgba(58,163,217,.3)}
+#n8Lock{display:none;padding:15px 16px calc(15px + var(--safe-bottom));text-align:center;font-weight:600;color:#ff9a9a;background:rgba(40,16,16,.82);backdrop-filter:blur(16px);border-top:1px solid rgba(255,100,100,.2)}
+#chatScreen.n8-blocked #composerArea,#chatScreen.n8-nowrite #composerArea{display:none!important}
+#chatScreen.n8-blocked #n8Lock,#chatScreen.n8-nowrite #n8Lock{display:block}
+#chatScreen.n8-nowrite #n8Lock{color:#c9cbd2;background:rgba(30,30,34,.86);border-top-color:rgba(255,255,255,.08)}
+#chatScreen.n8-blocked #pinBanner{display:none!important}
+#chatScreen.n8-blocked .message-list{background:#0b0b0e}
+/* обсуждение */
+#n8Thread{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:rgba(58,163,217,.12);border-bottom:1px solid rgba(58,163,217,.2);font-size:13px;animation:n8Slide .25s both}
+#n8Thread button{border:0;background:transparent;color:var(--n8-acc2);font-weight:700}
+.post-comments.n8-disc{width:100%;justify-content:center;background:rgba(94,201,168,.1)!important;border-color:rgba(94,201,168,.3)!important;color:var(--n8-acc)!important;font-weight:650;padding:8px 10px}
+.post-comments.n8-disc b{background:var(--n8-acc);color:#06241c;border-radius:9px;padding:0 7px;margin-left:6px;font-size:12px}
+/* опросы */
+.n8-poll{margin:6px 0 4px;min-width:240px}
+.n8-poll .q{font-weight:700;font-size:15.5px;margin-bottom:3px;word-break:break-word}
+.n8-poll .meta{font-size:12px;opacity:.7;margin-bottom:8px}
+.n8-poll .opt{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;overflow:hidden;text-align:left;margin:5px 0;padding:10px 12px;border-radius:13px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);isolation:isolate}
+.n8-poll .opt .bar{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(94,201,168,.38),rgba(58,163,217,.3));z-index:-1;transition:width .55s var(--n8-out)}
+.n8-poll .opt.mine{border-color:var(--n8-acc)}
+.n8-poll .opt .t{display:flex;gap:8px;align-items:center;font-size:14.5px}.n8-poll .opt .t i{font-style:normal;opacity:.85;width:16px}
+.n8-poll .opt .pc{font-weight:700;font-size:13px}
+.n8-poll .foot{display:flex;align-items:center;gap:10px;font-size:12px;opacity:.85;margin-top:6px;flex-wrap:wrap}
+.n8-poll .foot button{border:0;background:transparent;color:var(--n8-acc);padding:2px 0;font-size:12px;font-weight:600}.n8-poll .foot .stop{color:#ff8f8f;margin-left:auto}
+.n8-poll.closed{opacity:.9}
+.n8-vo{margin:10px 0}.n8-vo b{display:block;margin-bottom:4px}.n8-vo span{display:inline-block;margin:2px 4px 2px 0;padding:3px 10px;border-radius:12px;background:rgba(255,255,255,.08);font-size:13px}
+.n8-popt{display:flex;gap:6px;align-items:center;margin:6px 0}.n8-popt input{flex:1}.n8-popt button{border:0;background:rgba(255,255,255,.08);border-radius:10px;width:34px;height:34px}
+/* подсказки «/» */
+#n8Slash{display:none;margin:0 10px 8px;border-radius:18px;overflow:hidden;background:rgba(28,28,32,.92);backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.09);box-shadow:0 10px 36px rgba(0,0,0,.5);max-height:44vh;overflow-y:auto}
+#n8Slash.on{display:block;animation:n8Pop .22s var(--n8-spring) both}
+#n8Slash button{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 14px;border:0;border-bottom:1px solid rgba(255,255,255,.05);background:transparent}
+#n8Slash button:active{background:rgba(255,255,255,.08)}#n8Slash b{color:var(--n8-acc)}#n8Slash span{color:#c7c8ce;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#n8Slash small{color:var(--muted);font-size:11px}
+/* конструктор команды */
+.n8-l{display:block;margin:12px 2px 5px;font-size:12.5px;color:var(--muted)}
+.n8-check{display:flex;gap:9px;align-items:center;margin:10px 2px;font-size:14px}.n8-check input{width:18px;height:18px;accent-color:var(--n8-acc)}
+.n8-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.07)}
+.n8-seg button{border:0;border-radius:10px;padding:9px 2px;font-size:12px;background:transparent;color:var(--muted);transition:all .2s}
+.n8-seg button.on{background:rgba(94,201,168,.22);color:var(--text);box-shadow:inset 0 0 0 1px rgba(94,201,168,.5)}
+.n8-panel{margin-top:6px}.n8-opts{margin:6px 0 10px;padding:4px 10px;border-radius:14px;background:rgba(255,255,255,.04)}
+.n8-code{font-family:ui-monospace,Menlo,monospace;word-break:break-all;padding:12px;margin:8px 0;border-radius:13px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.1);user-select:all}.n8-code.small{font-size:11.5px}
+.n8-links button{background:rgba(58,163,217,.14)!important}
+.n8-mini{position:absolute;inset:0;z-index:9999;display:flex;flex-direction:column;background:#0b0b0e;animation:n8SlideR .3s var(--n8-out) both}
+.n8-mini .bar{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(24,24,28,.95)}.n8-mini .bar button{border:0;background:rgba(255,255,255,.1);border-radius:50%;width:34px;height:34px}.n8-mini .bar span{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.n8-mini iframe{flex:1;border:0;background:#fff}
+.n8-set{padding:6px 16px}.n8-set h4{margin:14px 0 4px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+@media (prefers-reduced-motion:reduce){.screen:not(.hidden),#chatScreen:not(.hidden),.overlay .sheet,.nx-pop{animation:none!important}}
+</style>
+<script id="n8Core">
+/* ===== NEXUS chat v2.8 · ядро: блокировки, права, BotFather, конструктор команд, единый конвейер ===== */
+(()=>{
+const N8=window.N8={cd:{},polls:{},cnt:{},bf:null,wr:{}};
+const rpc=async(n,a)=>{const r=await db.rpc(n,a||{});if(r.error)throw r.error;return r.data};
+const isAdm=()=>{try{return !!(me&&(me.is_nx_admin||(window.N7&&N7.isAdmin&&N7.isAdmin())))}catch(e){return !!me?.is_nx_admin}};
+const jget=(k,d)=>{try{return JSON.parse(lsGet(k,""))||d}catch(e){return d}};
+window.n8Esc=esc;
+
+/* ---------- плашка блокировки и запрет записи ---------- */
+const BLOCK_TXT="Этот чат был заблокирован за нарушения правил платформы";
+function n8Lock(){
+  const sc=$("chatScreen");if(!sc||!activeChat)return;
+  const bl=activeChat.is_blocked===true&&!isAdm(),w=N8.wr[activeChat.id],deny=!bl&&w&&w.ok===false;
+  sc.classList.toggle("n8-blocked",bl);sc.classList.toggle("n8-nowrite",!!deny);
+  let bar=$("n8Lock");
+  if(!bar){bar=document.createElement("div");bar.id="n8Lock";$("composerArea").after(bar)}
+  bar.innerHTML=bl?"🚫 "+BLOCK_TXT:deny?"🔒 "+esc(w.reason||"Писать в этом чате нельзя"):"";
+}
+async function n8Refresh(){
+  const c=activeChat;if(!c)return;
+  try{
+    const {data}=await db.from("xs_chats").select("is_blocked,block_reason,read_only,verified,linked_group_id,title,description").eq("id",c.id).maybeSingle();
+    if(data&&activeChat?.id===c.id){
+      const ch=data.is_blocked!==c.is_blocked||data.linked_group_id!==c.linked_group_id||data.read_only!==c.read_only;
+      Object.assign(c,data);const l=chats.find(x=>x.id===c.id);if(l&&l!==c)Object.assign(l,data);
+      if(ch)renderMessages(false);
+    }
+    if(!c.is_blocked){const w=await rpc("nx8_write_state",{p_chat:c.id}).catch(()=>({ok:true}));N8.wr[c.id]=w}
+  }catch(e){}
+  if(activeChat?.id===c.id)n8Lock();
+}
+setInterval(()=>{if(activeChat&&!document.hidden)n8Refresh()},7000);
+
+const _oc=openChat;
+openChat=async function(...a){const r=await _oc.apply(this,a);setTimeout(()=>{n8Lock();n8Refresh();n8Hydrate()},60);return r};
+
+const _rm=renderMessages;
+renderMessages=function(scroll){
+  const c=activeChat;if(!c)return _rm(scroll);
+  n8Lock();
+  const saved=messages;let extra=null;
+  if(c.is_blocked===true){
+    if(!isAdm()){messages=[{id:"n8-block",n8:"block",chat_id:c.id,created_at:new Date().toISOString(),sender_id:null,text:""}];try{_rm(scroll)}finally{messages=saved}return}
+    extra=[{id:"n8-adm",n8:"adm",chat_id:c.id,created_at:new Date(0).toISOString(),sender_id:null,text:""}];
+  }else if(c.type==="bot"&&!c.bot_config?.system&&(c.description||c.bot_config?.about)&&!saved.some(m=>m.sender_id===me.id)){
+    extra=[{id:"n8-welcome",n8:"welcome",chat_id:c.id,created_at:new Date(0).toISOString(),sender_id:null,text:""}];
+  }
+  if(extra)messages=[...extra,...saved];
+  try{_rm(scroll)}finally{messages=saved}
+};
+const _mh=nxMsgHTML;
+nxMsgHTML=function(m,multi){
+  if(m.n8==="block")return `<div class="n8-plaque" id="message-n8-block"><div class="ic">🚫</div><b>Чат заблокирован</b><p>${BLOCK_TXT}.</p></div>`;
+  if(m.n8==="adm")return `<div class="n8-plaque adm" id="message-n8-adm"><b>🚫 Заблокирован</b><p>${esc(activeChat.block_reason||BLOCK_TXT)} · для пользователей переписка скрыта, вы видите её как администратор.</p></div>`;
+  if(m.n8==="welcome"){const b=activeChat,about=b.bot_config?.about;
+    return `<div class="n8-plaque welcome" id="message-n8-welcome"><div class="av">${ava(b.avatar_path,b.avatar_emoji||"🤖")}</div><b>${esc(b.title||"Бот")}</b>${about?`<small>${esc(about)}</small>`:""}<p>${esc(b.description||"")}</p><button class="n8-start" onclick="n8Start()">🚀 Запустить</button></div>`}
+  return _mh(m,multi);
+};
+window.n8Start=()=>{$("messageInput").value="/start";sendMessage()};
+
+const _ch=nxChatHTML;
+nxChatHTML=function(chat){
+  let h=_ch(chat);
+  if(chat.is_blocked===true&&!isAdm()){
+    h=h.replace('class="chat-row"','class="chat-row n8-chat-blocked"').replace(/<span class="chat-preview">[\s\S]*?<\/span>/,'<span class="chat-preview">🚫 Чат заблокирован</span>');
+  }
+  if(chat.verified)h=h.replace('<span class="chat-time">','<span class="n8-ver" title="Проверено">✔</span><span class="chat-time">');
+  return h;
+};
+
+/* ---------- BotFather ---------- */
+const BF_BUILTIN=[["/newbot","создать нового бота"],["/mybots","список моих ботов"],["/setname","сменить имя"],["/setdescription","описание (экран старта)"],["/setabouttext","короткое «о боте»"],["/setuserpic","аватар бота"],["/setcommands","список команд"],["/setjoingroups","разрешить группы"],["/setprivacy","режим приватности"],["/token","показать токен API"],["/revoke","перевыпустить токен"],["/deletebot","удалить бота"],["/cancel","отменить действие"]];
+const bfSave=()=>lsSet("n8_bf_"+me.id,JSON.stringify(N8.bf||{}));
+const bfLoad=()=>{if(!N8.bf)N8.bf=jget("n8_bf_"+me.id,{});return N8.bf};
+const bfReset=(keep)=>{const b=bfLoad();N8.bf=keep?{bot:b.bot}:{};bfSave()};
+const myBots=async()=>{const {data}=await db.from("xs_chats").select("*").eq("type","bot").eq("owner_id",me.id);return(data||[]).filter(b=>!b.bot_config?.system)};
+const cmdState=c=>c.action?"🟢 Настроено":(c.response?"🟢 Настроено":"⚪ Не настроено");
+const cmdBtns=b=>[...((b.bot_config?.commands)||[]).map(c=>"/"+String(c.command).replace(/^\//,"")+" • "+cmdState(c)),"➕ Добавить команду"];
+const botCard=b=>{const c=b.bot_config||{};return "🤖 @"+b.username+" — "+b.title+"\n\n"+(b.description?"Описание: "+b.description+"\n":"")+(c.about?"О боте: "+c.about+"\n":"")+"Команд: "+((c.commands||[]).length)+"\nГруппы: "+(c.can_join_groups===false?"запрещены":"разрешены")+"\nPrivacy: "+(c.privacy==="off"?"выключен (бот видит все сообщения)":"включён")};
+const botMenu=["/setname","/setdescription","/setabouttext","/setuserpic","/setcommands","/setjoingroups","/setprivacy","/token","/revoke","/deletebot","✨ Открыть BotStudio"];
+async function saveCfg(b,patch,cols){
+  const cfg={...(b.bot_config||{}),...patch};
+  const {data,error}=await db.from("xs_chats").update({bot_config:cfg,...(cols||{})}).eq("id",b.id).select("*").maybeSingle();
+  if(error||!data)throw error||new Error("Нет прав на изменение бота");
+  Object.assign(b,data);const l=chats.find(x=>x.id===b.id);if(l)Object.assign(l,data);return data;
+}
+async function needBot(cmd,chat){
+  const bots=await myBots(),b0=bfLoad();
+  if(!bots.length){await botReply("У вас пока нет ботов. Создайте первого: /newbot",["/newbot"],chat);return null}
+  let b=bots.find(x=>x.id===b0.bot)||(bots.length===1?bots[0]:null);
+  if(!b){N8.bf={step:"pick",next:cmd};bfSave();await botReply("Выберите бота:",bots.map(x=>"🤖 @"+x.username),chat);return null}
+  N8.bf={bot:b.id};bfSave();return b;
+}
+function showToken(b,tok){
+  const base=(db.supabaseUrl||"https://ПРОЕКТ.supabase.co")+"/functions/v1/bot-api/"+tok;
+  showOverlay(`<h2>🔑 Токен @${esc(b.username)}</h2><p class="sheet-description">Токен видите только вы. Не публикуйте его: по нему можно управлять ботом.</p>
+   <div class="n8-code" id="n8Tok">${esc(tok)}</div>
+   <button class="form-button" onclick="navigator.clipboard.writeText('${esc(tok)}').then(()=>toast('Токен скопирован'))">Скопировать токен</button>
+   <p class="sheet-description">Адрес API:</p><div class="n8-code small">${esc(base)}/getMe</div>
+   <button class="form-button secondary" onclick="navigator.clipboard.writeText('${esc(base)}').then(()=>toast('Адрес скопирован'))">Скопировать адрес</button>
+   <button class="form-button secondary" onclick="closeOverlay()">Закрыть</button>`);
+}
+const parseCmds=t=>{const out=[];for(const line of String(t).split(/\n+/)){const m=line.trim().match(/^\/?([a-zA-Z0-9_]{1,32})\s*[-–—:]\s*(.+)$/)||line.trim().match(/^\/?([a-zA-Z0-9_]{1,32})\s*$/);if(m)out.push({command:m[1].toLowerCase(),description:(m[2]||"").trim().slice(0,100)})}return out};
+
+handleBotFather=async function(text,chat=activeChat){
+  text=String(text||"").trim();const cmd=text.split(/\s+/)[0].toLowerCase(),bf=bfLoad();
+  if(text==="✨ Открыть BotStudio"){openBotStudio(bf.bot||"");return}
+  if(cmd==="/cancel"){bfReset(true);await botReply("Действие отменено.",["/mybots","/newbot"],chat);return}
+  if(cmd==="/help"||cmd==="/start"){bfReset(true);await botReply("Я помогаю создавать и настраивать ботов NEXUS.\n\n"+BF_BUILTIN.map(x=>x[0]+" — "+x[1]).join("\n"),["/newbot","/mybots"],chat);return}
+  /* выбор бота кнопкой */
+  let m=text.match(/^🤖 @([a-z0-9_]+)/i);
+  if(m){const bots=await myBots(),b=bots.find(x=>x.username===m[1].toLowerCase());if(!b){await botReply("Бот не найден.",[],chat);return}
+    const next=bf.step==="pick"?bf.next:null;N8.bf={bot:b.id};bfSave();
+    if(next)return handleBotFather(next,chat);
+    await botReply(botCard(b),botMenu,chat);return}
+  /* кнопки списка команд */
+  m=text.match(/^\/([a-z0-9_]{1,32}) • (?:⚪|🟢)/i);
+  if(m){const b=(await myBots()).find(x=>x.id===bf.bot);if(b)n8OpenCmd(b.id,m[1].toLowerCase());else await botReply("Сначала выберите бота: /mybots",["/mybots"],chat);return}
+  if(text==="➕ Добавить команду"){const b=await needBot("/setcommands",chat);if(b)n8OpenCmd(b.id,"");return}
+  /* команды */
+  if(cmd.startsWith("/")){
+    const keep=bf.bot;
+    if(cmd==="/newbot"){N8.bf={step:"nb_name",bot:keep};bfSave();await botReply("Давайте создадим бота. Как его назвать? Пришлите отображаемое имя (например, «Мой помощник»).",["/cancel"],chat);return}
+    if(cmd==="/mybots"){const bots=await myBots();bfReset(true);
+      await botReply(bots.length?"Ваши боты — выберите, чтобы настроить:":"У вас пока нет ботов.",bots.length?bots.map(x=>"🤖 @"+x.username):["/newbot"],chat);return}
+    const needs=["/setname","/setdescription","/setabouttext","/setuserpic","/setcommands","/setjoingroups","/setprivacy","/token","/revoke","/deletebot"];
+    if(needs.includes(cmd)){
+      const b=await needBot(cmd,chat);if(!b)return;const c=b.bot_config||{};
+      if(cmd==="/setname"){N8.bf={step:"name",bot:b.id};bfSave();await botReply("Пришлите новое имя для @"+b.username+" (до 64 символов).",["/cancel"],chat);return}
+      if(cmd==="/setdescription"){N8.bf={step:"desc",bot:b.id};bfSave();await botReply("Пришлите описание — его увидят при первом открытии чата с ботом (до 512 символов). «-» — очистить.",["/cancel"],chat);return}
+      if(cmd==="/setabouttext"){N8.bf={step:"about",bot:b.id};bfSave();await botReply("Пришлите короткий текст «О боте» (до 120 символов). «-» — очистить.",["/cancel"],chat);return}
+      if(cmd==="/setuserpic"){bfReset(true);pickAvatar("chat",b.id);await botReply("Выберите картинку в открывшемся окне — она станет аватаркой @"+b.username+".",[],chat);return}
+      if(cmd==="/setcommands"){N8.bf={step:"cmds",bot:b.id};bfSave();await botReply("Пришлите список команд — по одной на строку в формате:\n\nкоманда - описание\n\nНапример:\nstart - Запустить бота\nhelp - Помощь\n\nУже настроенные команды сохранятся.",["/cancel"],chat);return}
+      if(cmd==="/setjoingroups"){await botReply("Можно ли добавлять @"+b.username+" в группы? Сейчас: "+(c.can_join_groups===false?"нельзя":"можно"),["✅ Разрешить добавлять в группы","⛔ Запретить добавлять в группы"],chat);return}
+      if(cmd==="/setprivacy"){await botReply("Privacy mode у @"+b.username+": "+(c.privacy==="off"?"выключен":"включён")+".\nВключён — в группах бот получает только /команды и упоминания. Выключен — все сообщения.",["🔒 Privacy: включить","🔓 Privacy: выключить"],chat);return}
+      if(cmd==="/token"){try{const r=await rpc("nx8_bot_token_get",{p_bot:b.id});showToken(b,r.token);await botReply("🔑 Токен показан в отдельном окне — его видите только вы.",[],chat)}catch(e){await botReply("Не получилось получить токен: "+e.message+"\n(Выполнена ли SQL-часть v2.8?)",[],chat)}return}
+      if(cmd==="/revoke"){await botReply("Перевыпустить токен @"+b.username+"? Старый токен перестанет работать.",["⚠️ Да, отозвать токен","/cancel"],chat);return}
+      if(cmd==="/deletebot"){await botReply("Удалить @"+b.username+" навсегда вместе с командами?",["⚠️ Да, удалить @"+b.username,"/cancel"],chat);return}
+    }
+  }
+  /* подтверждения и настройки кнопками */
+  if(bf.bot){
+    const b=(await myBots()).find(x=>x.id===bf.bot);
+    if(b){
+      if(text==="✅ Разрешить добавлять в группы"||text==="⛔ Запретить добавлять в группы"){await saveCfg(b,{can_join_groups:text[0]==="✅"});await botReply("Готово: "+(text[0]==="✅"?"бота можно добавлять в группы.":"добавление в группы запрещено."),[],chat);return}
+      if(text==="🔒 Privacy: включить"||text==="🔓 Privacy: выключить"){await saveCfg(b,{privacy:text.includes("включить")?"on":"off"});await botReply("Privacy mode: "+(text.includes("включить")?"включён.":"выключен."),[],chat);return}
+      if(text==="⚠️ Да, отозвать токен"){try{const r=await rpc("nx8_bot_token_get",{p_bot:b.id,p_rotate:true});showToken(b,r.token);await botReply("🔄 Новый токен выпущен и показан в отдельном окне.",[],chat)}catch(e){await botReply("Ошибка: "+e.message,[],chat)}return}
+      if(text==="⚠️ Да, удалить @"+b.username){const {error}=await db.rpc("nx_delete_chat",{p_chat:b.id});bfReset();await loadChats();await botReply(error?"Не удалось удалить: "+error.message:"🗑 Бот @"+b.username+" удалён.",["/mybots","/newbot"],chat);return}
+    }
+  }
+  /* шаги ввода */
+  const st=bf.step;
+  if(st==="nb_name"){if(!text||text.length>64){await botReply("Имя должно быть от 1 до 64 символов.",["/cancel"],chat);return}
+    N8.bf={step:"nb_user",name:text};bfSave();await botReply("Отлично. Теперь придумайте @username. Он должен заканчиваться на «bot» (например, my_helper_bot), только латиница, цифры и _.",["/cancel"],chat);return}
+  if(st==="nb_user"){const u=usernameClean(text);
+    if(!/^[a-z][a-z0-9_]{2,29}$/.test(u)||!u.endsWith("bot")){await botReply("Username должен заканчиваться на «bot», 3–30 символов, латиница/цифры/_.",["/cancel"],chat);return}
+    const {data:ex}=await db.from("xs_chats").select("id").ilike("username",u).limit(1);
+    if(ex?.length){await botReply("@"+u+" уже занят. Придумайте другой.",["/cancel"],chat);return}
+    const {data:b,error}=await db.from("xs_chats").insert({type:"bot",title:bf.name,username:u,description:"",avatar_emoji:"🤖",owner_id:me.id,bot_config:{commands:[],buttons:[],welcome:"Привет! Я бот "+bf.name+".",can_join_groups:true,privacy:"on"}}).select("*").single();
+    if(error){await botReply("Не удалось создать бота: "+error.message,[],chat);return}
+    N8.bf={bot:b.id};bfSave();await loadChats();
+    let tok="";try{tok=(await rpc("nx8_bot_token_get",{p_bot:b.id})).token}catch(e){}
+    await botReply("🎉 Бот @"+u+" создан!"+(tok?"\nТокен API показан в отдельном окне — видите только вы.":"\n(Токен появится после SQL v2.8.)")+"\n\n"+botCard(b),botMenu,chat);
+    if(tok)showToken(b,tok);return}
+  if(st==="name"||st==="desc"||st==="about"||st==="cmds"){
+    const b=(await myBots()).find(x=>x.id===bf.bot);if(!b){bfReset();return}
+    try{
+      if(st==="name"){if(!text||text.length>64){await botReply("От 1 до 64 символов.",["/cancel"],chat);return}await saveCfg(b,{},{title:text});bfReset(true);await loadChats();await botReply("✅ Имя изменено: "+text,[],chat)}
+      else if(st==="desc"){const v=text==="-"?"":text.slice(0,512);await saveCfg(b,{},{description:v});bfReset(true);await botReply(v?"✅ Описание сохранено.":"Описание очищено.",[],chat)}
+      else if(st==="about"){const v=text==="-"?"":text.slice(0,120);await saveCfg(b,{about:v});bfReset(true);await botReply(v?"✅ Текст «О боте» сохранён.":"Очищено.",[],chat)}
+      else{const list=parseCmds(text);if(!list.length){await botReply("Не нашёл ни одной команды. Формат: команда - описание",["/cancel"],chat);return}
+        const old=b.bot_config?.commands||[],map=new Map(old.map(c=>[String(c.command).replace(/^\//,"").toLowerCase(),c]));
+        const next=list.map(n=>({...(map.get(n.command)||{}),command:n.command,description:n.description}));
+        await saveCfg(b,{commands:next});bfReset(true);
+        await botReply("✅ Сохранено команд: "+next.length+".\nНажмите на команду, чтобы настроить действие:",cmdBtns(b),chat)}
+    }catch(e){await botReply("Ошибка: "+(e.message||e),[],chat)}
+    return}
+  await botReply("Не понял. Вот что я умею:\n\n"+BF_BUILTIN.map(x=>x[0]+" — "+x[1]).join("\n"),["/newbot","/mybots"],chat);
+};
+
+/* кнопки: ссылки Текст::URL, открытие конструктора */
+const _bb=botButton;
+botButton=async function(v){
+  const m=String(v).match(/^(.*)::(https?:\/\/\S+)$/);
+  if(m){n8OpenLink(m[2],m[1]);return}
+  return _bb(v);
+};
+window.n8OpenLink=(url,title)=>{
+  if(!/^https?:\/\//i.test(url))return;
+  showOverlay(`<h2>🔗 ${esc(title||"Ссылка")}</h2><p class="sheet-description">${esc(url)}</p>
+   <button class="form-button" onclick="window.open('${esc(url)}','_blank','noopener');closeOverlay()">Открыть в браузере</button>
+   <button class="form-button secondary" onclick="n8MiniApp('${esc(url)}')">Открыть как Mini App</button>
+   <button class="form-button secondary" onclick="closeOverlay()">Отмена</button>`);
+};
+window.n8MiniApp=url=>{
+  closeOverlay();const w=document.createElement("div");w.className="n8-mini";
+  w.innerHTML=`<div class="bar"><button onclick="this.closest('.n8-mini').remove()">✕</button><span></span></div><iframe sandbox="allow-scripts allow-forms allow-popups allow-same-origin" referrerpolicy="no-referrer"></iframe>`;
+  w.querySelector("span").textContent=url;w.querySelector("iframe").src=url;$("app").append(w);
+};
+const _hm=nxMsgHTML;
+nxMsgHTML=function(m,multi){
+  const bt=Array.isArray(m.inline_buttons)?m.inline_buttons:[];
+  const links=bt.filter(b=>/::https?:\/\//.test(b)),rest=bt.filter(b=>!/::https?:\/\//.test(b));
+  let h=_hm(links.length?{...m,inline_buttons:rest}:m,multi);
+  if(links.length){
+    const lh=`<div class="inline-buttons n8-links">${links.map(b=>{const i=b.lastIndexOf("::");return `<button data-v="${esc(b)}" onclick="botButton(this.dataset.v)">🔗 ${esc(b.slice(0,i))}</button>`}).join("")}</div>`;
+    h=h.replace(/(<div class="message-footer">)/,lh+"$1");
+  }
+  return h;
+};
+
+/* ---------- конструктор команды ---------- */
+window.n8OpenCmd=async function(botId,name){
+  let b=chats.find(x=>x.id===botId);if(!b){const {data}=await db.from("xs_chats").select("*").eq("id",botId).maybeSingle();b=data}
+  if(!b)return;
+  const list=b.bot_config?.commands||[];
+  const f=list.find(c=>String(c.command).replace(/^\//,"").toLowerCase()===name);
+  N8.cmd=JSON.parse(JSON.stringify(f||{command:name,description:""}));
+  const c=N8.cmd;c.action=c.action||{type:"reply",text:c.response||"",buttons:c.buttons||[]};
+  c.cooldown=c.cooldown||0;N8.cmdBot=b;n8DrawCmd();
+};
+function n8DrawCmd(){
+  const c=N8.cmd,a=c.action,b=N8.cmdBot,isNew=!(b.bot_config?.commands||[]).some(x=>String(x.command).replace(/^\//,"")===c.command);
+  const T=[["reply","💬 Ответ"],["link","🔗 Ссылка"],["script","⚡ Сценарий"],["api","🌐 Bot API"]];
+  const kinds=[["mute","🔇 Мут"],["warn","⚠️ Предупреждение"],["kick","👢 Кик"],["ban","⛔ Бан"],["storage","💾 Запись в bot_storage"],["nbml","🧩 Правило NBML"],["js","📜 JS-модуль"]];
+  let panel="";
+  if(a.type==="reply")panel=`<label class="n8-l">Текст ответа (варианты через |, доступны {user_name} {time})</label><textarea class="form-input" id="n8aText" rows="3">${esc(a.text||"")}</textarea>
+    <label class="n8-l">Кнопки (по одной на строку; <i>Текст</i> — отправит текст, <i>Текст::https://…</i> — ссылка)</label><textarea class="form-input" id="n8aBtns" rows="3">${esc((a.buttons||[]).join("\n"))}</textarea>`;
+  else if(a.type==="link")panel=`<label class="n8-l">Ссылка или Mini App (URL)</label><input class="form-input" id="n8aUrl" placeholder="https://…" value="${esc(a.url||"")}"><label class="n8-check"><input type="checkbox" id="n8aMini" ${a.miniapp?"checked":""}> Открывать внутри NEXUS как Mini App</label>`;
+  else if(a.type==="script"){const s=a.scenario||{kind:"mute"};
+    panel=`<label class="n8-l">Действие</label><select class="form-input" id="n8sKind" onchange="n8SKind()">${kinds.map(k=>`<option value="${k[0]}" ${s.kind===k[0]?"selected":""}>${k[1]}</option>`).join("")}</select>
+     <div id="n8sBox">${n8SBox(s)}</div><label class="n8-l">Сообщение после действия (необязательно)</label><input class="form-input" id="n8aText" value="${esc(a.text||"")}">`}
+  else panel=`<p class="sheet-description">Команда уходит во внешнего бота: все такие сообщения попадают в очередь <b>getUpdates</b> или на ваш <b>Webhook</b> (см. /token). Локально бот ничего не отвечает — отвечайте методом sendMessage.</p>`;
+  showOverlay(`<h2>⚙ /${esc(c.command||"новая")}</h2>
+   ${isNew&&!c.command?`<label class="n8-l">Название команды</label><input class="form-input" id="n8cName" placeholder="например, help" value="">`:""}
+   <label class="n8-l">Описание (подсказка в меню «/»)</label><input class="form-input" id="n8cDesc" maxlength="100" value="${esc(c.description||"")}">
+   <label class="n8-l">Что делает команда</label>
+   <div class="n8-seg">${T.map(t=>`<button class="${a.type===t[0]?"on":""}" onclick="n8SetType('${t[0]}')">${t[1]}</button>`).join("")}</div>
+   <div class="n8-panel">${panel}</div>
+   <div class="n8-opts"><label class="n8-check"><input type="checkbox" id="n8oAdm" ${c.only_admin?"checked":""}> Только для админов</label>
+   <label class="n8-check"><input type="checkbox" id="n8oDel" ${c.delete_cmd?"checked":""}> Удалять сообщение с командой</label>
+   <label class="n8-l">Кулдаун, секунд</label><input class="form-input" id="n8oCd" type="number" min="0" max="86400" value="${+c.cooldown||0}"></div>
+   <button class="form-button" onclick="n8SaveCmd()">💾 Сохранить команду</button>
+   ${!isNew?`<button class="form-button secondary danger" onclick="n8DelCmd()">Удалить команду</button>`:""}
+   <button class="form-button secondary" onclick="closeOverlay()">Закрыть</button>`);
+}
+function n8SBox(s){
+  if(s.kind==="mute")return `<label class="n8-l">Длительность мута, сек</label><input class="form-input" id="n8s1" type="number" min="10" value="${+s.seconds||600}">`;
+  if(s.kind==="storage")return `<label class="n8-l">Ключ</label><input class="form-input" id="n8s1" value="${esc(s.key||"")}"><label class="n8-l">Значение (можно {user_name}, {time})</label><input class="form-input" id="n8s2" value="${esc(s.value||"")}">`;
+  if(s.kind==="nbml"||s.kind==="js")return `<p class="sheet-description">Команда передаётся в ваш ${s.kind==="nbml"?"NBML-движок (<watch>/<handle>)":"одобренный JS-модуль (bot.onCommand)"} — он отвечает сам.</p>`;
+  return `<p class="sheet-description">Применяется к автору сообщения, на которое вы ответили командой.</p>`;
+}
+window.n8SKind=()=>{const k=$("n8sKind").value;N8.cmd.action.scenario={kind:k};$("n8sBox").innerHTML=n8SBox({kind:k})};
+function n8Collect(){
+  const c=N8.cmd,a=c.action;
+  if($("n8cName"))c.command=($("n8cName").value||"").trim().toLowerCase().replace(/^\//,"");
+  c.description=$("n8cDesc").value.trim();c.only_admin=$("n8oAdm").checked;c.delete_cmd=$("n8oDel").checked;c.cooldown=Math.max(0,+$("n8oCd").value||0);
+  if(a.type==="reply"){a.text=$("n8aText").value.trim();a.buttons=$("n8aBtns").value.split("\n").map(x=>x.trim()).filter(Boolean)}
+  else if(a.type==="link"){a.url=$("n8aUrl").value.trim();a.miniapp=$("n8aMini").checked}
+  else if(a.type==="script"){const k=$("n8sKind").value,s={kind:k};if(k==="mute")s.seconds=+$("n8s1").value||600;if(k==="storage"){s.key=$("n8s1").value.trim();s.value=$("n8s2").value}a.scenario=s;a.text=$("n8aText").value.trim()}
+}
+window.n8SetType=t=>{n8Collect();N8.cmd.action={...N8.cmd.action,type:t};n8DrawCmd()};
+window.n8SaveCmd=async()=>{
+  n8Collect();const c=N8.cmd,a=c.action,b=N8.cmdBot;
+  if(!/^[a-z0-9_]{1,32}$/.test(c.command||"")){toast("Название: латиница, цифры, _ (до 32)");return}
+  if(a.type==="reply"&&!a.text){toast("Введите текст ответа");return}
+  if(a.type==="link"&&!/^https?:\/\//i.test(a.url||"")){toast("Нужна ссылка вида https://…");return}
+  if(a.type==="storage"&&!a.scenario?.key){toast("Укажите ключ");return}
+  const rec={...c,command:c.command,response:a.type==="reply"?a.text:(a.text||c.response||""),buttons:a.type==="reply"?a.buttons:[]};
+  const list=[...(b.bot_config?.commands||[])],i=list.findIndex(x=>String(x.command).replace(/^\//,"")===c.command);
+  if(i>=0)list[i]=rec;else list.push(rec);
+  try{await saveCfg(b,{commands:list});toast("Команда /"+c.command+" сохранена");closeOverlay();
+    if(activeChat?.bot_config?.system)await botReply("✅ /"+c.command+" настроена. Все команды:",cmdBtns(b),activeChat)}
+  catch(e){toast("Не сохранилось: "+(e.message||e))}
+};
+window.n8DelCmd=async()=>{const b=N8.cmdBot,c=N8.cmd;const list=(b.bot_config?.commands||[]).filter(x=>String(x.command).replace(/^\//,"")!==c.command);
+  try{await saveCfg(b,{commands:list});toast("Команда удалена");closeOverlay()}catch(e){toast(e.message)}};
+
+/* ---------- единый конвейер команд ---------- */
+const nm=c=>String(c.command).replace(/^\//,"").toLowerCase();
+async function n8Run(chat,bot,c,ctx){
+  const a=c.action;if(!a)return false;
+  const dm=chat.type==="bot",staff=dm?bot.owner_id===me.id:(chat.owner_id===me.id||(typeof nxIsStaff==="function"&&nxIsStaff()));
+  const say=(t,b)=>nxBotSay(chat,bot,t,b||[]);
+  if(c.only_admin&&!staff){await say("⛔ Команда /"+nm(c)+" доступна только администраторам.");return true}
+  const key=chat.id+"|"+bot.id+"|"+nm(c),last=N8.cd[key]||0;
+  if(c.cooldown>0&&!staff&&Date.now()-last<c.cooldown*1000){await say("⏳ Подождите ещё "+Math.ceil((c.cooldown*1000-(Date.now()-last))/1000)+" с.");return true}
+  N8.cd[key]=Date.now();
+  if(c.delete_cmd&&ctx.msgId&&!dm)db.from("xs_messages").delete().eq("id",ctx.msgId).then(()=>{});
+  const sub=async t=>{try{return await nxApplyVars(await nbCtx(chat,bot,""),String(t||"").replace(/\{user_name\}/g,me.display_name||me.username).replace(/\{time\}/g,new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})))}catch(e){return String(t||"")}};
+  const pick=async t=>{const v=String(t||"").split("|").map(x=>x.trim()).filter(Boolean);return sub(v.length?v[Math.floor(Math.random()*v.length)]:"")};
+  if(a.type==="reply"){await say(await pick(a.text),a.buttons||[]);return true}
+  if(a.type==="link"){if(a.miniapp)n8MiniApp(a.url);else n8OpenLink(a.url,c.description||"Ссылка");return true}
+  if(a.type==="api"){return true}
+  if(a.type==="script"){
+    const s=a.scenario||{},kind=s.kind;
+    if(kind==="nbml"||kind==="js")return false;
+    if(kind==="storage"){
+      try{const v=await sub(s.value);const {error}=await db.from("bot_storage").upsert({bot_id:bot.id,chat_id:chat.id,user_id:"00000000-0000-0000-0000-000000000000",data_key:s.key,data_value:v},{onConflict:"bot_id,chat_id,user_id,data_key"});
+        if(error)throw error;(window.nexusBotStorageCache[chat.id]=window.nexusBotStorageCache[chat.id]||{})[bot.id+"|00000000-0000-0000-0000-000000000000|"+s.key]=v}
+      catch(e){await say("Не удалось записать в bot_storage: "+(e.message||e));return true}
+      if(a.text)await say(await pick(a.text));return true}
+    const uid=ctx.replyUid;
+    if(dm||!uid){await say("Ответьте этой командой на сообщение пользователя в группе.");return true}
+    if(uid===me.id||uid===chat.owner_id){await say("Эту команду нельзя применить к администратору.");return true}
+    const p=(window.people&&people[uid])||{},name=p.display_name||p.username||"участник";
+    if(kind==="warn"){await say("⚠️ "+name+": предупреждение от "+(me.display_name||me.username))}
+    else if(kind==="mute"){const sec=+s.seconds||600;await db.from("xs_mod_mutes").upsert({chat_id:chat.id,user_id:uid,until:new Date(Date.now()+sec*1000).toISOString()},{onConflict:"chat_id,user_id"});await say("🔇 "+name+" в муте на "+Math.round(sec/60*10)/10+" мин")}
+    else if(kind==="kick"||kind==="ban"){const {error}=await db.rpc("xs_kick",{p_chat:chat.id,p_user:uid,p_ban:kind==="ban"});await say(error?"Не удалось: "+error.message:(kind==="ban"?"⛔ ":"👢 ")+name+(kind==="ban"?" заблокирован":" исключён"))}
+    if(a.text)await say(await pick(a.text));return true}
+  return false;
+}
+const findCmd=(bot,text)=>{const m=String(text).trim().match(/^[\/!]([a-zA-Z0-9_]+)(?:@\w+)?/);if(!m)return null;const n=m[1].toLowerCase();return(bot.bot_config?.commands||[]).find(c=>nm(c)===n&&c.action)||null};
+
+window.n8BotDM=async function(text,chat,msgId){
+  try{
+    const bot=chat,c=findCmd(bot,text);
+    if(c&&await n8Run(chat,bot,c,{msgId,text}))return;
+    const cfg={bots:[bot],rules:{},mutes:{},at:Date.now()};
+    try{await Promise.all([nxStorageLoad(chat.id),nxModsFor({id:chat.id},bot).catch(()=>{})])}catch(e){}
+    try{await nxModMsg(chat,cfg,text,msgId,null)}catch(e){console.warn("n8 onMessage",e)}
+    if(await nbDispatch(chat,cfg,text,msgId,null))return;
+    try{if(await nxModDispatch(chat,cfg,text,null))return}catch(e){console.warn("n8 module",e)}
+  }catch(e){console.warn("n8BotDM",e)}
+  return handleCustomBot(text,chat);
+};
+const _nbc=nxBotCommand;
+nxBotCommand=async function(chat,text,msgId,replyUid=null){
+  try{
+    if(["group","channel"].includes(chat.type)&&/^[\/!]\S/.test(text)){
+      const cfg=await nxLoadCfg(chat.id);
+      for(const bot of cfg.bots){const c=findCmd(bot,text);if(c&&await n8Run(chat,bot,c,{msgId,text,replyUid}))return}
+    }
+  }catch(e){console.warn("n8 group cmd",e)}
+  return _nbc(chat,text,msgId,replyUid);
+};
+const _addBot=window.nxAddBot||(typeof nxAddBot==="function"?nxAddBot:null);
+if(_addBot){nxAddBot=async function(botId,...r){
+  try{let b=chats.find(x=>x.id===botId);if(!b){const {data}=await db.from("xs_chats").select("*").eq("id",botId).maybeSingle();b=data}
+    if(b&&b.bot_config?.can_join_groups===false&&b.owner_id!==me.id){toast("Владелец запретил добавлять этого бота в группы");return}}catch(e){}
+  return _addBot.call(this,botId,...r)}}
+
+/* ---------- подсказки «/» ---------- */
+const slash=()=>{let el=$("n8Slash");if(!el){el=document.createElement("div");el.id="n8Slash";$("composerArea").prepend(el)}return el};
+async function slashItems(q){
+  const c=activeChat;if(!c)return[];let out=[];
+  if(c.type==="bot"){
+    if(c.bot_config?.system)out=BF_BUILTIN.map(x=>({cmd:x[0].slice(1),desc:x[1],bot:"BotFather"}));
+    else{out=(c.bot_config?.commands||[]).map(x=>({cmd:nm(x),desc:x.description||x.response||"",bot:c.title}));if(!out.some(o=>o.cmd==="start"))out.unshift({cmd:"start",desc:"Запустить бота",bot:c.title})}
+  }else if(["group","channel"].includes(c.type)){
+    const cfg=await nxLoadCfg(c.id).catch(()=>({bots:[]}));
+    for(const b of cfg.bots){for(const x of (b.bot_config?.commands||[]))out.push({cmd:nm(x),desc:x.description||x.response||"",bot:b.title});
+      const xml=b.bot_config?.xml||"";for(const m of xml.matchAll(/<handle[^>]*\b(?:cmd|command|trigger)="\/?([a-zA-Z0-9_]+)"/g))if(!out.some(o=>o.cmd===m[1].toLowerCase()))out.push({cmd:m[1].toLowerCase(),desc:"команда бота",bot:b.title})}
+  }
+  return out.filter(o=>o.cmd.startsWith(q));
+}
+let slashSeq=0;
+async function slashUpdate(){
+  const inp=$("messageInput"),v=inp.value,el=slash(),seq=++slashSeq;
+  if(!/^\/[a-zA-Z0-9_]*$/.test(v)){el.classList.remove("on");return}
+  const items=await slashItems(v.slice(1).toLowerCase());if(seq!==slashSeq)return;
+  if(!items.length){el.classList.remove("on");return}
+  el.innerHTML=items.slice(0,8).map(i=>`<button data-c="${esc(i.cmd)}"><b>/${esc(i.cmd)}</b><span>${esc(String(i.desc).slice(0,70))}</span><small>${esc(i.bot||"")}</small></button>`).join("");
+  el.classList.add("on");
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{inp.value="/"+b.dataset.c+" ";el.classList.remove("on");inp.focus()});
+}
+document.addEventListener("input",e=>{if(e.target?.id==="messageInput")slashUpdate()});
+document.addEventListener("click",e=>{if(!e.target.closest("#n8Slash,#messageInput"))$("n8Slash")?.classList.remove("on")});
+const _sm=sendMessage;
+sendMessage=async function(...a){$("n8Slash")?.classList.remove("on");return _sm.apply(this,a)};
+
+window.n8isAdm=isAdm;window.n8rpc=rpc;
+})();
+
+</script>
+<script id="n8Extra">
+/* ===== NEXUS chat v2.8 · опросы, обсуждения каналов, жалобы, звук подписки ===== */
+(()=>{
+const N8=window.N8,rpc=window.n8rpc,E=window.n8Esc;
+const pct=(n,t)=>t>0?Math.round(n*100/t):0;
+
+/* ---------- перехваты БД ---------- */
+function hook(){
+  if(typeof db==="undefined"||!db||db.__n8)return;db.__n8=1;
+  const from=db.from.bind(db),rp=db.rpc.bind(db);
+  db.from=function(t){
+    const q=from(t);
+    if(t==="xs_messages"&&typeof q.insert==="function"){const ins=q.insert;
+      q.insert=function(row,...r){const th=N8.thread;
+        if(th&&row&&!Array.isArray(row)&&row.chat_id===th.chat&&row.sender_id===me?.id&&!row.thread_root)row={...row,thread_root:th.root};
+        return ins.call(q,row,...r)}}
+    return q;
+  };
+  db.rpc=function(n,a,o){const p=rp(n,a,o);
+    if(n==="xs_join"&&a?.p_chat)Promise.resolve(p).then(r=>{if(!r?.error)n8SubSound(a.p_chat)},()=>{});
+    return p};
+}
+hook();const hk=setInterval(()=>{hook();if(typeof db!=="undefined"&&db?.__n8)clearInterval(hk)},500);
+
+/* ---------- звук подписки ---------- */
+const SUB="data:audio/mpeg;base64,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";let au=null;
+window.n8SubSound=async id=>{
+  if(lsGet("n8_sub_snd","1")==="0")return;
+  let c=null;try{c=await getChat(id)}catch(e){}
+  if(!c||c.type!=="channel")return;
+  try{au=au||new Audio(SUB);au.volume=.75;au.currentTime=0;await au.play()}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([18,40,18])}catch(e){}
+};
+const setObs=new MutationObserver(()=>{
+  const b=$("nxSettings");if(!b||b.querySelector(".n8-set")||!b.firstElementChild)return;
+  const d=document.createElement("div");d.className="n8-set";
+  d.innerHTML=`<h4>Звуки</h4><label class="n8-check"><input type="checkbox" ${lsGet("n8_sub_snd","1")!=="0"?"checked":""}>Звук при подписке на канал</label>`;
+  d.querySelector("input").onchange=function(){lsSet("n8_sub_snd",this.checked?"1":"0");if(this.checked){try{au=au||new Audio(SUB);au.currentTime=0;au.play().catch(()=>{})}catch(e){}}};
+  b.append(d);
+});
+document.addEventListener("DOMContentLoaded",()=>{const b=$("nxSettings");if(b)setObs.observe(b,{childList:true})});
+if(document.readyState!=="loading"){const b=$("nxSettings");if(b)setObs.observe(b,{childList:true})}
+
+/* ---------- опросы ---------- */
+const pollIds=()=>[...new Set(messages.filter(m=>m.poll_id).map(m=>m.poll_id))];
+async function hydrate(force){
+  if(!activeChat)return;
+  const ids=pollIds().filter(i=>force||!N8.polls[i]);let ch=false;
+  if(ids.length){try{const arr=await rpc("nx8_poll_get",{p_ids:ids});for(const p of arr||[]){if(JSON.stringify(N8.polls[p.id])!==JSON.stringify(p)){N8.polls[p.id]=p;ch=true}}}catch(e){}}
+  if(activeChat.type==="channel"&&activeChat.linked_group_id){
+    const mids=messages.filter(m=>m.id&&!m.n8).map(m=>m.id).slice(-60);
+    try{const c=await rpc("nx8_discuss_counts",{p_ids:mids});for(const k of Object.keys(c||{}))if(N8.cnt[k]!==c[k]){N8.cnt[k]=c[k];ch=true}}catch(e){}
+  }
+  if(ch)renderMessages(false);
+}
+window.n8Hydrate=()=>hydrate(false);
+setInterval(()=>{if(activeChat&&!document.hidden&&(pollIds().length||activeChat.linked_group_id))hydrate(true)},4000);
+const _rm2=renderMessages;
+renderMessages=function(s){const r=_rm2(s);if(activeChat&&pollIds().some(i=>!N8.polls[i]))setTimeout(()=>hydrate(false),0);return r};
+
+const _mh=nxMsgHTML;
+nxMsgHTML=function(m,multi){
+  if(m.poll_id){
+    const p=N8.polls[m.poll_id];let h=_mh({...m,text:""},multi),card;
+    if(!p)card=`<div class="n8-poll"><div class="q">📊 ${E(m.text||"Опрос")}</div><div class="meta">Загрузка…</div></div>`;
+    else{
+      const tot=p.total||0,mine=p.mine||[],can=p.creator_id===me.id||(activeChat?.owner_id===me.id);
+      const sum=Object.values(p.counts||{}).reduce((a,b)=>a+b,0);
+      card=`<div class="n8-poll ${p.is_closed?"closed":""}"><div class="q">📊 ${E(p.question)}</div>
+       <div class="meta">${p.is_closed?"Опрос завершён":p.is_anonymous?"Анонимный опрос":"Открытый опрос"}${p.multiple_answers?" · несколько ответов":""}</div>
+       ${p.options.map(o=>{const n=+(p.counts||{})[o.id]||0,pc=pct(n,p.multiple_answers?tot:sum),on=mine.includes(o.id);
+        return `<button class="opt ${on?"mine":""}" ${p.is_closed?"disabled":""} onclick="n8Vote('${p.id}',${o.id})"><span class="bar" style="width:${pc}%"></span><span class="t"><i>${on?"✓":p.multiple_answers?"☐":"○"}</i>${E(o.text)}</span><span class="pc">${pc}%</span></button>`}).join("")}
+       <div class="foot"><span>${tot} ${tot%10===1&&tot%100!==11?"голос":(tot%10>=2&&tot%10<=4&&(tot%100<10||tot%100>=20))?"голоса":"голосов"}</span>
+        ${!p.is_anonymous&&tot?`<button onclick="n8Voters('${p.id}')">Кто голосовал</button>`:""}
+        ${!p.is_closed&&can?`<button class="stop" onclick="n8Stop('${p.id}')">⏹ Остановить</button>`:""}</div></div>`;
+    }
+    return h.replace(/(<div class="message-footer">)/,card+"$1");
+  }
+  if(activeChat?.type==="channel"&&activeChat.linked_group_id&&!m.n8){
+    const n=N8.cnt[m.id]||0;
+    return _mh(m,multi).replace(/<button class="post-comments"[^>]*>[^<]*<\/button>/,`<button class="post-comments n8-disc" onclick="n8Discuss('${m.id}')">💬 Прокомментировать${n?` <b>${n}</b>`:""}</button>`);
+  }
+  return _mh(m,multi);
+};
+window.n8Vote=async(id,opt)=>{
+  const p=N8.polls[id];if(!p||p.is_closed)return;
+  let sel=[...(p.mine||[])];
+  if(p.multiple_answers)sel=sel.includes(opt)?sel.filter(x=>x!==opt):[...sel,opt];else sel=sel.includes(opt)?[]:[opt];
+  const old=p;N8.polls[id]={...p,mine:sel};renderMessages(false);
+  try{const r=await rpc("nx8_poll_vote",{p_poll:id,p_options:sel});N8.polls[id]=r;renderMessages(false)}
+  catch(e){N8.polls[id]=old;renderMessages(false);toast(e.message||"Не удалось проголосовать")}
+};
+window.n8Stop=async id=>{try{N8.polls[id]=await rpc("nx8_poll_close",{p_poll:id});renderMessages(false);toast("Опрос остановлен")}catch(e){toast(e.message)}};
+window.n8Voters=id=>{
+  const p=N8.polls[id];if(!p)return;
+  showOverlay(`<h2>👥 Кто голосовал</h2>${p.options.map(o=>`<div class="n8-vo"><b>${E(o.text)}</b>${((p.voters||{})[o.id]||[]).map(v=>`<span>${E(v.name||"Пользователь")}</span>`).join("")||"<small>Пока никого</small>"}</div>`).join("")}<button class="form-button secondary" onclick="closeOverlay()">Закрыть</button>`);
+};
+const _oam=window.openAttachmentMenu;
+window.openAttachmentMenu=function(){
+  _oam.apply(this,arguments);
+  const box=document.querySelector(".attach-menu");if(!box||box.querySelector(".n8-poll-opt"))return;
+  box.insertAdjacentHTML("beforeend",`<button class="menu-option n8-poll-opt" onclick="closeOverlay();setTimeout(n8PollNew,80)"><span class="am-icon">📊</span><span>Опрос</span></button>`);
+};
+let draft=null;
+window.n8PollNew=()=>{draft={q:"",o:["",""],anon:true,multi:false};drawPoll()};
+function readPoll(){if(!draft||!$("n8pq"))return;draft.q=$("n8pq").value;draft.o=[...document.querySelectorAll(".n8-popt input")].map(i=>i.value);draft.anon=$("n8pa").checked;draft.multi=$("n8pm").checked}
+function drawPoll(){
+  showOverlay(`<h2>📊 Новый опрос</h2><input class="form-input" id="n8pq" maxlength="300" placeholder="Вопрос" value="${E(draft.q)}">
+   <div class="n8-l">Варианты ответа (2–8)</div>
+   ${draft.o.map((v,i)=>`<div class="n8-popt"><input class="form-input" maxlength="100" placeholder="Вариант ${i+1}" value="${E(v)}">${draft.o.length>2?`<button onclick="n8PollDel(${i})">✕</button>`:""}</div>`).join("")}
+   ${draft.o.length<8?`<button class="form-button secondary" onclick="n8PollAdd()">＋ Добавить вариант</button>`:""}
+   <label class="n8-check"><input type="checkbox" id="n8pa" ${draft.anon?"checked":""}> Анонимный опрос</label>
+   <label class="n8-check"><input type="checkbox" id="n8pm" ${draft.multi?"checked":""}> Несколько вариантов ответа</label>
+   <button class="form-button" id="n8pgo" onclick="n8PollSend()">Создать опрос</button><button class="form-button secondary" onclick="closeOverlay()">Отмена</button>`);
+}
+window.n8PollAdd=()=>{readPoll();if(draft.o.length<8)draft.o.push("");drawPoll()};
+window.n8PollDel=i=>{readPoll();draft.o.splice(i,1);drawPoll()};
+window.n8PollSend=async()=>{
+  readPoll();const opts=draft.o.map(x=>x.trim()).filter(Boolean),q=draft.q.trim(),chat=activeChat;
+  if(!q){toast("Введите вопрос");return}if(opts.length<2){toast("Нужно минимум 2 варианта");return}
+  $("n8pgo").disabled=true;
+  try{
+    const r=await rpc("nx8_poll_create",{p_chat:chat.id,p_question:q,p_options:opts,p_anon:draft.anon,p_multi:draft.multi});
+    const row={id:uuid(),chat_id:chat.id,sender_id:me.id,sender_name:me.display_name||me.username,text:q,poll_id:r.poll_id};
+    const {error}=await db.from("xs_messages").insert(row);if(error)throw error;
+    closeOverlay();draft=null;ping();setTimeout(()=>{hydrate(true)},700);
+  }catch(e){toast(e.message||"Не удалось создать опрос");if($("n8pgo"))$("n8pgo").disabled=false}
+};
+
+/* ---------- обсуждения каналов ---------- */
+window.n8Discuss=async msgId=>{
+  try{
+    const r=await rpc("nx8_discuss_open",{p_msg:msgId});
+    N8.thread={chat:r.group_id,root:r.root_id,from:activeChat.id};
+    if(!chats.some(c=>c.id===r.group_id))await loadChats();
+    await openChat(r.group_id);
+    const go=(n)=>{const el=$("message-"+r.root_id);if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.add("n8-flash")}else if(n<8)setTimeout(()=>go(n+1),250)};
+    setTimeout(()=>go(0),200);
+  }catch(e){toast(e.message||"Не удалось открыть обсуждение")}
+};
+const _oc2=openChat;
+openChat=async function(id,...a){
+  if(N8.thread&&id!==N8.thread.chat)N8.thread=null;
+  const r=await _oc2.call(this,id,...a);n8Thread();return r;
+};
+function n8Thread(){
+  let b=$("n8Thread");
+  if(!N8.thread||activeChat?.id!==N8.thread.chat){b&&b.remove();return}
+  if(!b){b=document.createElement("div");b.id="n8Thread";$("pinBanner").before(b)}
+  b.innerHTML=`<span>💬 Обсуждение поста канала</span><button onclick="n8ThreadBack()">К каналу ›</button>`;
+}
+window.n8ThreadBack=()=>{const id=N8.thread?.from;N8.thread=null;if(id)openChat(id)};
+
+window.n8LinkUI=async()=>{
+  const c=activeChat;let groups=[];
+  try{groups=await rpc("nx8_my_groups")||[]}catch(e){toast("Выполните SQL v2.8 (часть 2)");return}
+  const cur=c.linked_group_id;
+  showOverlay(`<h2>💬 Обсуждение</h2><p class="sheet-description">Под каждым постом появится кнопка «Прокомментировать» — комментарии идут в привязанную группу.</p>
+   ${groups.length?groups.map(g=>`<button class="menu-option" onclick="n8Link('${g.id}')"><span class="am-icon">${g.id===cur?"✅":"👥"}</span><span>${E(g.title||"Группа")}${g.id===cur?" · привязана":""}</span></button>`).join(""):`<p class="sheet-description">Нет групп, где вы владелец или админ.</p>`}
+   ${cur?`<button class="form-button secondary danger" onclick="n8Link('')">Отвязать группу</button>`:""}
+   <button class="form-button secondary" onclick="closeOverlay()">Закрыть</button>`);
+};
+window.n8Link=async gid=>{
+  try{await rpc("nx8_link_group",{p_channel:activeChat.id,p_group:gid||null});activeChat.linked_group_id=gid||null;const l=chats.find(x=>x.id===activeChat.id);if(l)l.linked_group_id=gid||null;
+    toast(gid?"Группа привязана":"Группа отвязана");closeOverlay();renderMessages(false);setTimeout(()=>hydrate(true),200)}
+  catch(e){toast(e.message)}
+};
+window.n8Report=async()=>{
+  const c=activeChat;if(!c)return;
+  showOverlay(`<h2>🚩 Пожаловаться</h2><p class="sheet-description">Опишите нарушение — жалоба уйдёт администрации платформы.</p><textarea class="form-input" id="n8rr" rows="3" maxlength="500" placeholder="Что не так?"></textarea>
+   <button class="form-button" onclick="n8ReportSend()">Отправить</button><button class="form-button secondary" onclick="closeOverlay()">Отмена</button>`);
+};
+window.n8ReportSend=async()=>{try{await rpc("nx8_report",{p_kind:activeChat.type,p_target:activeChat.id,p_reason:$("n8rr").value});closeOverlay();toast("Жалоба отправлена")}catch(e){toast(e.message)}};
+
+/* карточки в инфо-экране чата */
+new MutationObserver(()=>{
+  const b=$("n6Body"),c=activeChat;if(!b||!c||b.querySelector(".n8-info"))return;
+  const foot=b.querySelector(".n6-foot");if(!foot)return;
+  const staff=c.owner_id===me.id||["owner","admin"].includes(typeof activeMember!=="undefined"?activeMember?.role:"");
+  let h="";
+  if(c.type==="channel"&&staff){const g=chats.find(x=>x.id===c.linked_group_id);
+    h+=`<button class="n6-card n6-link n8-info" onclick="n8LinkUI()"><i>💬</i><div><b>Обсуждение</b><small>${c.linked_group_id?E(g?.title||"Группа привязана"):"Привязать группу"}</small></div><s>›</s></button>`}
+  if(c.owner_id!==me.id)h+=`<button class="n6-card n6-link n8-info" onclick="n8Report()"><i>🚩</i><div><b>Пожаловаться</b><small>Сообщить о нарушении правил</small></div><s>›</s></button>`;
+  if(h)foot.insertAdjacentHTML("beforebegin",h);
+}).observe(document.body,{childList:true,subtree:true});
+})();
+
 </script>
 </body>
 </html>

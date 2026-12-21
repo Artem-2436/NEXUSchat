@@ -2,7 +2,7 @@
   "name": "NEXUS chat",
   "short_name": "NEXUS",
   "description": "Сверхбыстрый веб-мессенджер нового поколения на протоколе XProto v1 с поддержкой ботов и жидкого стекла.",
-  "version": "v2.7.0.9",
+  "version": "v2.8.0",
   "lang": "ru",
   "start_url": "./index.html",
   "scope": "./",
