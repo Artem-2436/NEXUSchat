@@ -9,6 +9,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>try{if(!localStorage.getItem("xs_theme"))localStorage.setItem("xs_theme","light")}catch(e){}</script>
 
 <script>try{var n=navigator,m=localStorage.getItem("nx_perf")||"auto";if(m==="lite"||(m!=="full"&&((n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2)||(n.connection&&n.connection.saveData)||matchMedia("(prefers-reduced-motion: reduce)").matches)))document.documentElement.className="nx-lite"}catch(e){}</script>
 <style>
@@ -899,7 +900,7 @@ html[data-theme=light] .notice{background:#fff;border-color:#0002;color:#111}
   <meta name="description" content="Сверхбыстрый веб-мессенджер нового поколения на протоколе XProto v1 с поддержкой ботов и жидкого стекла.">
   <meta name="keywords" content="NEXUS chat, XProto, Xcortex, мессенджер, веб-приложение, AI">
   <meta name="author" content="Xcortex Lab">
-  <meta name="theme-color" content="#050507">
+  <meta name="theme-color" content="#ffffff">
   <meta property="og:type" content="website">
   <meta property="og:title" content="NEXUS chat (v2.4.1)">
   <meta property="og:description" content="Сверхбыстрый веб-мессенджер нового поколения на протоколе XProto v1 с поддержкой ботов и жидкого стекла.">
@@ -910,7 +911,7 @@ html[data-theme=light] .notice{background:#fff;border-color:#0002;color:#111}
   <meta name="twitter:image" content="./demo-banner-og.png">
   <link rel="icon" type="image/png" href="./demo-icon-512.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="NEXUS chat">
   <link rel="apple-touch-icon" href="./demo-icon-512.png">
   <link rel="manifest" href="./manifest.json">
@@ -944,20 +945,22 @@ html[data-theme=light] .notice{background:#fff;border-color:#0002;color:#111}
 <!-- ГЛАВНЫЙ ЭКРАН -->
 <section class="screen" id="homeScreen">
   <header class="main-header">
-    <div class="brand-avatar">N</div>
-    <div class="brand"><span>NEXUS</span><small>v2.8.0</small></div>
-    <button class="header-action" onclick="openSearch()" aria-label="Поиск">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-        <circle cx="10.8" cy="10.8" r="7.5"/>
-        <path d="m16.5 16.5 5 5"/>
+    <button class="header-action tg-menu-btn" id="tgMenuBtn" type="button" onclick="tgOpenSidebar()" aria-label="Открыть меню">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 6h16M4 12h16M4 18h16"/>
       </svg>
     </button>
-    <button class="header-action" onclick="openSecurity()" aria-label="Безопасность">♧</button>
-    <button class="header-action" onclick="openMainMenu()">⋮</button>
+    <div class="brand"><span>NEXUS</span><small>v2.8.0</small></div>
+    <button class="header-action" onclick="openSearch()" aria-label="Поиск">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/>
+        <path d="m20 20-3.5-3.5"/>
+      </svg>
+    </button>
   </header>
 
   <button class="list-search" type="button" onclick="openSearch()" aria-label="Поиск по чатам">
-    <span class="list-search-icon">⌕</span><span>Поиск по чатам</span>
+    <span class="list-search-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span>Поиск</span>
   </button>
 
   <div class="filters-wrap">
@@ -1004,16 +1007,16 @@ html[data-theme=light] .notice{background:#fff;border-color:#0002;color:#111}
 <!-- ЭКРАН ПЕРЕПИСКИ -->
 <section class="screen chat-screen hidden" id="chatScreen">
   <header class="chat-top">
-    <button class="back-button" onclick="backHome()">‹</button>
-    <div class="chat-top-avatar" id="chatAvatar">💬</div>
+    <button class="back-button" onclick="backHome()" aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="chat-top-avatar" id="chatAvatar">N</div>
     <div class="chat-top-info">
       <strong id="chatTitle">Чат</strong>
-      <small id="chatSubtitle">NEXUS chat</small>
+      <small id="chatSubtitle">был(а) недавно</small>
     </div>
-    <button class="header-action" onclick="chatInfo()">⋮</button>
+    <button class="header-action" onclick="chatInfo()" aria-label="Информация о чате"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button>
   </header>
   <div class="pin-banner" id="pinBanner" onclick="scrollPinned()">
-    📌 <span id="pinText"></span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3-1-6z"/><path d="M12 15v6"/></svg> <span id="pinText"></span>
   </div>
   <div class="message-list" id="messageList"></div>
   <div class="composer-area" id="composerArea">
@@ -1029,8 +1032,9 @@ html[data-theme=light] .notice{background:#fff;border-color:#0002;color:#111}
       <span class="effect-label" id="effectLabel"></span>
     </div>
     <div class="composer-row">
-      <textarea class="composer-input" id="messageInput" rows="1" placeholder="Сообщение..." onkeydown="inputKey(event)"></textarea>
-      <button class="send-button" onclick="sendMessage()">➤</button>
+      <textarea class="composer-input" id="messageInput" rows="1" placeholder="Сообщение" onkeydown="inputKey(event)"></textarea>
+      <button class="tg-emoji-btn" id="tgEmojiBtn" type="button" onclick="tgToggleEmoji()" aria-label="Эмодзи"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.9 1.4 2.1 2.1 3.5 2.1s2.6-.7 3.5-2.1"/><circle cx="9" cy="9.5" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="9.5" r=".9" fill="currentColor" stroke="none"/></svg></button>
+      <button class="send-button" id="tgSendBtn" type="button" onclick="sendMessage()" aria-label="Отправить">➤</button>
     </div>
   </div>
 </section>
@@ -6710,3 +6714,561 @@ const mo=new MutationObserver(()=>buildNav());mo.observe(document.body,{childLis
   #app > #chatScreen.hidden{display:none!important;}
 }
 </style>
+<style id="tgStyle">
+/* ===== NEXUS chat · Telegram-style redesign (final layer) ===== */
+html[data-theme=light]{
+  --tg-bg:#ffffff;--tg-bg-2:#f1f2f4;--tg-header:rgba(255,255,255,.97);--tg-text:#000000;
+  --tg-muted:#707579;--tg-line:rgba(0,0,0,.08);--tg-hover:rgba(0,0,0,.045);
+  --tg-accent:#3390ec;--tg-accent-2:#2b7ed1;--tg-accent-soft:rgba(51,144,236,.11);
+  --tg-in:#ffffff;--tg-in-text:#000000;--tg-out:#eeffde;--tg-out-text:#000000;
+  --tg-out-meta:rgba(0,0,0,.42);--tg-tick:#4fae4e;--tg-sender:#3390ec;
+  --tg-input:#f1f2f4;--tg-panel:#ffffff;--tg-shadow:0 1px 2px rgba(0,0,0,.14);
+  --tg-wall:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none' stroke='%23000000' stroke-opacity='.045' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><circle cx='22' cy='24' r='7'/><path d='M58 20l7 7m0-7l-7 7'/><path d='M104 18l6 10H98z'/><path d='M140 14c5 5 4 12-2 12s-7-7-2-12'/><rect x='18' y='64' width='16' height='11' rx='3'/><path d='M60 68h20m-10-10v20'/><path d='M104 62l8 12H96z'/><circle cx='140' cy='72' r='6'/><path d='M20 116c4-8 14-8 18 0'/><rect x='60' y='108' width='16' height='12' rx='3'/><path d='M100 118l10-10m-10 0l10 10'/><path d='M128 108c8 0 12 6 12 12'/><path d='M24 146h14m-7-7v14'/><path d='M64 142c4-6 12-4 12 3s-6 9-6 9-6-2-6-9c0-7 8-9 12-3'/><rect x='100' y='140' width='12' height='12' rx='4'/><circle cx='140' cy='146' r='5'/></svg>"),linear-gradient(160deg,#dfe9e6,#d3e3e8 55%,#d9e6ef);
+  --bg:#ffffff;--surface:#ffffff;--surface2:#ffffff;--surface3:#f1f2f4;--border:rgba(0,0,0,.08);
+  --text:#000000;--muted:#707579;color-scheme:light;
+}
+html:not([data-theme=light]){
+  --tg-bg:#17212b;--tg-bg-2:#242f3d;--tg-header:rgba(23,33,43,.97);--tg-text:#ffffff;
+  --tg-muted:#7f8e9d;--tg-line:rgba(255,255,255,.08);--tg-hover:rgba(255,255,255,.055);
+  --tg-accent:#5288c1;--tg-accent-2:#64b5ef;--tg-accent-soft:rgba(100,181,239,.14);
+  --tg-in:#182533;--tg-in-text:#ffffff;--tg-out:#2b5278;--tg-out-text:#ffffff;
+  --tg-out-meta:rgba(255,255,255,.55);--tg-tick:#6bc96b;--tg-sender:#64b5ef;
+  --tg-input:#242f3d;--tg-panel:#17212b;--tg-shadow:0 1px 2px rgba(0,0,0,.35);
+  --tg-wall:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none' stroke='%23ffffff' stroke-opacity='.035' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><circle cx='22' cy='24' r='7'/><path d='M58 20l7 7m0-7l-7 7'/><path d='M104 18l6 10H98z'/><path d='M140 14c5 5 4 12-2 12s-7-7-2-12'/><rect x='18' y='64' width='16' height='11' rx='3'/><path d='M60 68h20m-10-10v20'/><path d='M104 62l8 12H96z'/><circle cx='140' cy='72' r='6'/><path d='M20 116c4-8 14-8 18 0'/><rect x='60' y='108' width='16' height='12' rx='3'/><path d='M100 118l10-10m-10 0l10 10'/><path d='M128 108c8 0 12 6 12 12'/><path d='M24 146h14m-7-7v14'/><path d='M64 142c4-6 12-4 12 3s-6 9-6 9-6-2-6-9c0-7 8-9 12-3'/><rect x='100' y='140' width='12' height='12' rx='4'/><circle cx='140' cy='146' r='5'/></svg>"),linear-gradient(160deg,#0e1621,#131d29 55%,#0e1722);
+  --bg:#17212b;--surface:#17212b;--surface2:#1f2a36;--surface3:#242f3d;--border:rgba(255,255,255,.08);
+  --text:#ffffff;--muted:#7f8e9d;color-scheme:dark;
+}
+:root{--tg-tail:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18'%3E%3Cpath d='M12 0C12 9.6 7.4 15.7 0 18L12 18Z' fill='%23000'/%3E%3C/svg%3E")}
+html,body{background:var(--tg-bg)!important;color:var(--tg-text)!important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif!important;-webkit-font-smoothing:antialiased}
+#app#app{background:var(--tg-bg)!important}
+#app#app .screen,#app#app #homeScreen{background:var(--tg-bg)!important}
+#app#app #nxAmbient{display:none!important}
+.tg-inline-ic{display:inline-flex;vertical-align:-2px}
+.tg-inline-ic svg{width:13px;height:13px}
+
+/* ===== главная шапка ===== */
+#app#app #homeScreen .main-header{height:56px!important;min-height:56px!important;padding:calc(env(safe-area-inset-top,0px) + 6px) 8px 4px 6px!important;gap:2px!important;background:var(--tg-bg)!important;border-bottom:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+#app#app #homeScreen .brand-avatar{display:none!important}
+#app#app #homeScreen .brand{flex:1!important;min-width:0!important;font-size:20px!important;font-weight:700!important;letter-spacing:0!important;color:var(--tg-text)!important;line-height:1.1!important;display:flex;align-items:center;gap:6px}
+#app#app #homeScreen .brand span{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:var(--tg-text)!important;-webkit-text-fill-color:currentColor!important;animation:none!important;letter-spacing:0!important;font-weight:700!important}
+#app#app #homeScreen .brand small{display:none!important}
+#app#app #homeScreen .header-action{width:40px!important;height:40px!important;flex:none!important;display:grid!important;place-items:center!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:var(--tg-text)!important;padding:0!important;font-size:0!important;backdrop-filter:none!important}
+#app#app #homeScreen .header-action:hover{background:var(--tg-hover)!important}
+#app#app #homeScreen .header-action svg{width:22px!important;height:22px!important;display:block!important}
+#app#app .list-search{height:38px!important;min-height:0!important;margin:2px 10px 8px!important;padding:0 12px!important;display:flex!important;align-items:center;justify-content:flex-start!important;gap:10px!important;border:0!important;border-radius:10px!important;background:var(--tg-bg-2)!important;box-shadow:none!important;color:var(--tg-muted)!important;font-size:15px!important;font-weight:400!important;max-height:none!important;opacity:1!important;overflow:visible!important}
+#app#app #homeScreen.n7-sc .list-search{max-height:0!important;opacity:0!important;margin:0 10px!important;padding:0 12px!important;overflow:hidden!important;border:0!important}
+#app#app .list-search-icon{display:grid;place-items:center;font-size:0;width:18px;height:18px}
+#app#app .list-search-icon svg{width:18px;height:18px;display:block}
+#app#app .filters-wrap{padding:0 8px 4px!important;border-bottom:1px solid var(--tg-line)!important;background:transparent!important}
+#app#app .filters{height:38px!important;min-height:0!important;padding:0 2px!important;gap:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;overflow-x:auto!important}
+#app#app .filter{min-height:0!important;height:38px!important;padding:0 11px!important;font-size:13.5px!important;font-weight:500!important;color:var(--tg-muted)!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#app#app .filter.active{color:var(--tg-accent)!important;background:transparent!important}
+#app#app .filter::after{background:var(--tg-accent)!important;height:3px!important;left:8px!important;right:8px!important}
+#app#app .filter-count{background:var(--tg-accent-soft)!important;color:var(--tg-accent)!important;box-shadow:none!important;border-radius:9px!important}
+#app#app .filter.active .filter-count{background:var(--tg-accent)!important;color:#fff!important}
+#app#app #stories{max-height:80px}
+#app#app #stories .ring i{background:var(--tg-bg)!important}
+
+/* ===== список чатов ===== */
+#app#app .chat-list{padding:0 0 74px!important;background:var(--tg-bg)!important;scrollbar-color:rgba(128,128,128,.35) transparent}
+#app#app .chat-row{width:100%!important;min-height:68px!important;height:auto!important;margin:0!important;padding:8px 12px!important;gap:10px!important;display:flex!important;align-items:center!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;position:relative!important;animation:none!important;content-visibility:auto;contain-intrinsic-size:auto 68px;transition:background .15s ease!important}
+#app#app .chat-row:hover{background:var(--tg-hover)!important;transform:none!important}
+#app#app .chat-row:active{background:var(--tg-accent-soft)!important;transform:none!important}
+#app#app .chat-row::after{content:"";position:absolute;left:74px;right:0;bottom:0;height:1px;background:var(--tg-line);pointer-events:none}
+#app#app .chat-row:last-child::after{display:none}
+#app#app .chat-avatar{width:54px!important;height:54px!important;max-width:54px!important;flex:none!important;border-radius:50%!important;overflow:hidden!important;display:grid!important;place-items:center!important;border:0!important;background:var(--tg-bg-2)!important;box-shadow:none!important;font-size:20px!important}
+#app#app .chat-row:hover .chat-avatar{transform:none!important;box-shadow:none!important}
+#app#app .chat-avatar img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
+#app#app .chat-avatar .avatar-inner{width:100%!important;height:100%!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:50%!important}
+#app#app .avatar-ring{inset:-2px!important;background:linear-gradient(140deg,#3390ec,#64b5ef) border-box!important}
+#app#app .tg-avatar-init{width:100%;height:100%;display:flex!important;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:600;letter-spacing:.2px;line-height:1;user-select:none}
+#app#app .chat-avatar .tg-avatar-init{font-size:20px!important}
+#app#app .chat-main{align-self:stretch!important;justify-content:center!important;gap:2px!important;display:flex!important;flex-direction:column!important;min-width:0!important}
+#app#app .chat-line1,#app#app .chat-line2{gap:6px!important;min-width:0!important;display:flex!important;align-items:center!important}
+#app#app .chat-title{font-size:16px!important;font-weight:600!important;letter-spacing:0!important;line-height:1.25!important;color:var(--tg-text)!important;display:flex!important;align-items:center!important}
+#app#app .chat-title .name{font-weight:600!important;color:var(--tg-text)!important}
+#app#app .chat-time{font-size:12px!important;font-weight:400!important;color:var(--tg-muted)!important;align-self:center!important;margin:0 0 0 auto!important;flex:none!important;display:inline-flex;align-items:center;gap:3px}
+#app#app .chat-preview{font-size:14px!important;font-weight:400!important;line-height:1.3!important;color:var(--tg-muted)!important;flex:1!important;min-width:0!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important}
+#app#app .chat-row:has(.nx-badge) .chat-preview{color:var(--tg-text)!important;font-weight:500!important}
+#app#app .chat-row:has(.nx-badge) .chat-time{color:var(--tg-accent)!important}
+#app#app .chat-row .nx-badge{min-width:22px!important;height:20px!important;padding:0 7px!important;border-radius:10px!important;display:inline-grid!important;place-items:center!important;font-size:12px!important;font-weight:600!important;line-height:1!important;color:#fff!important;background:var(--tg-accent)!important;flex:none!important;margin-left:4px}
+#app#app .n7-pin{display:inline-flex!important;align-items:center;margin:0 2px 0 0!important;font-size:0!important;opacity:.75}
+#app#app .n7-pin svg{width:12px!important;height:12px!important;display:block}
+#app#app .tag{font-size:9.5px!important;letter-spacing:.3px!important;padding:1px 5px!important;border-radius:4px!important;background:var(--tg-accent-soft)!important;color:var(--tg-accent)!important;box-shadow:none!important;font-weight:700!important}
+#app#app .tag.bot{background:var(--tg-accent)!important;color:#fff!important}
+#app#app .empty-list{color:var(--tg-muted)!important}
+#app#app #n7ArchBar{width:auto!important;margin:4px 10px!important;border-radius:10px!important;background:var(--tg-bg-2)!important;box-shadow:none!important;color:var(--tg-text)!important;font-size:13.5px!important}
+
+/* ===== нижняя навигация ===== */
+#app#app .bottom-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:auto!important;height:calc(56px + env(safe-area-inset-bottom,0px))!important;min-height:0!important;margin:0!important;padding:0 0 env(safe-area-inset-bottom,0px)!important;display:flex!important;align-items:stretch!important;justify-content:space-around!important;gap:0!important;border-radius:0!important;border:0!important;border-top:1px solid var(--tg-line)!important;background:var(--tg-bg)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:visible!important;z-index:100!important}
+#app#app .n8-nav .nav-item{flex:1!important;position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;min-height:56px!important;height:auto!important;padding:4px 0!important;border:0!important;background:transparent!important;color:var(--tg-muted)!important;transform:none!important;transition:color .18s ease!important}
+#app#app .n8-nav .nav-item.active{color:var(--tg-accent)!important;transform:none!important}
+#app#app .n8-nav .nav-item:active{transform:none!important}
+#app#app .n8-nav .nav-icon{width:26px!important;height:26px!important;margin:0!important;display:grid!important;place-items:center!important}
+#app#app .n8-nav .nav-icon svg{width:24px!important;height:24px!important;filter:none!important;stroke-width:1.8!important}
+#app#app .n8-nav .n8-l{display:block!important;font-size:10.5px!important;font-weight:500!important;line-height:1.1!important;letter-spacing:0!important}
+#app#app .n8-lens,#app#app .n8-burst,.xg-lens{display:none!important}
+@media(min-width:700px){
+  #app#app > #homeScreen .bottom-nav{position:absolute!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;border-radius:0!important;border-top:1px solid var(--tg-line)!important;z-index:20!important}
+  #app#app .chat-list{padding-bottom:64px!important}
+}
+
+/* ===== экран чата ===== */
+#app#app #chatScreen{background:var(--tg-bg)!important}
+#app#app #chatScreen:not(.hidden){animation:tgChatIn .26s cubic-bezier(.22,.8,.2,1) both}
+@keyframes tgChatIn{from{opacity:.35;transform:translateX(16px)}to{opacity:1;transform:none}}
+#app#app #chatScreen .chat-top{min-height:56px!important;height:auto!important;padding:calc(env(safe-area-inset-top,0px) + 6px) 6px 6px 4px!important;gap:4px!important;display:flex!important;align-items:center!important;background:var(--tg-header)!important;border-bottom:1px solid var(--tg-line)!important;box-shadow:none!important;backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;z-index:5}
+#app#app #chatScreen .back-button{width:40px!important;height:40px!important;flex:none!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:var(--tg-text)!important;font-size:0!important;line-height:0!important;display:grid;place-items:center}
+#app#app #chatScreen .back-button svg{width:24px!important;height:24px!important;display:block}
+#app#app #chatScreen .chat-top-avatar{width:40px!important;height:40px!important;flex:none!important;border-radius:50%!important;overflow:hidden!important;display:grid!important;place-items:center!important;background:var(--tg-bg-2)!important;box-shadow:none!important;font-size:15px!important;margin:0 4px 0 2px}
+#app#app #chatScreen .chat-top-avatar img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
+#app#app #chatScreen .chat-top-avatar .tg-avatar-init{font-size:15px!important}
+#app#app #chatScreen .chat-top-info{flex:1!important;min-width:0!important}
+#app#app #chatScreen .chat-top-info strong{font-size:16px!important;font-weight:600!important;line-height:1.2!important;color:var(--tg-text)!important;display:flex!important;align-items:center!important;gap:4px;background:none!important;background-image:none!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important}
+#app#app #chatScreen .chat-top-info small{font-size:12.5px!important;font-weight:400!important;color:var(--tg-muted)!important;margin-top:1px!important;display:block!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#app#app #chatScreen .chat-top .header-action{width:40px!important;height:40px!important;flex:none!important;display:grid!important;place-items:center!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:var(--tg-text)!important;padding:0!important;font-size:0!important}
+#app#app #chatScreen .chat-top .header-action svg{width:22px!important;height:22px!important;display:block}
+#app#app #pinBanner{background:var(--tg-header)!important;color:var(--tg-text)!important;border:0!important;border-bottom:1px solid var(--tg-line)!important;border-left:0!important;padding:7px 12px!important;font-size:13px!important;box-shadow:none!important;line-height:1.35!important}
+#app#app #pinBanner svg{width:16px!important;height:16px!important;vertical-align:-3px;margin-right:6px;color:var(--tg-accent)!important}
+#app#app #messageList{flex:1!important;min-height:0!important;overflow-y:auto!important;padding:10px 8px calc(var(--nx-composer-height,96px) + 16px)!important;display:flex!important;flex-direction:column!important;gap:2px!important;background:var(--tg-wall)!important;background-size:160px 160px,100% 100%!important;background-attachment:local,local!important}
+#app#app #messageList .message-row{max-width:min(86%,700px)!important;display:flex!important;align-items:flex-end!important;gap:4px!important;margin:0!important;animation:tgMsgIn .24s cubic-bezier(.22,.8,.2,1) both!important;content-visibility:visible!important}
+#app#app #messageList .message-row.mine{align-self:flex-end!important;flex-direction:row-reverse!important}
+#app#app #messageList .message-row.theirs{align-self:flex-start!important}
+@keyframes tgMsgIn{from{opacity:0;transform:translateY(7px) scale(.97)}to{opacity:1;transform:none}}
+#app#app #messageList .message-row.nx-pop .message-bubble{animation:tgMsgIn .24s cubic-bezier(.22,.8,.2,1) both!important}
+#app#app #messageList .message-bubble{position:relative!important;min-width:64px!important;max-width:100%!important;padding:6px 10px 5px!important;border:0!important;border-radius:12px 12px 12px 4px!important;background:var(--tg-in)!important;background-image:none!important;color:var(--tg-in-text)!important;box-shadow:var(--tg-shadow)!important;font-size:15px!important;line-height:1.35!important;overflow-wrap:anywhere!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#app#app #messageList .message-row.mine .message-bubble{background:var(--tg-out)!important;background-image:none!important;color:var(--tg-out-text)!important;border-radius:12px 12px 4px 12px!important}
+#app#app #messageList .message-bubble::before{content:"";position:absolute;bottom:0;width:12px;height:18px;background:var(--tg-in);pointer-events:none;-webkit-mask:var(--tg-tail) center/100% 100% no-repeat;mask:var(--tg-tail) center/100% 100% no-repeat}
+#app#app #messageList .message-row.theirs .message-bubble::before{left:-11px}
+#app#app #messageList .message-row.mine .message-bubble::before{right:-11px;background:var(--tg-out);transform:scaleX(-1)}
+#app#app #messageList .message-bubble:active{transform:none!important}
+#app#app #messageList .message-sender{font-size:13px!important;font-weight:600!important;color:var(--tg-sender)!important;margin-bottom:2px!important;opacity:1!important;display:flex!important;align-items:center!important;gap:4px}
+#app#app #messageList .message-content{font-size:15px!important;line-height:1.35!important;color:inherit!important;white-space:pre-wrap!important}
+#app#app #messageList .message-footer{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:3px!important;margin-top:1px!important;font-size:11px!important;line-height:1!important;color:var(--tg-muted)!important;opacity:1!important}
+#app#app #messageList .message-row.mine .message-footer{color:var(--tg-out-meta)!important}
+#app#app #messageList .tick{display:inline-flex!important;align-items:center!important;margin-left:2px!important;padding:0!important;color:var(--tg-muted)!important;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:currentColor!important;letter-spacing:0!important;font-weight:400!important;line-height:0!important}
+#app#app #messageList .message-row.mine .tick{color:var(--tg-out-meta)!important}
+#app#app #messageList .tick.read,#app#app #messageList .message-row.mine .tick.read{color:var(--tg-tick)!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+#app#app #messageList .tick svg{display:block}
+#app#app #messageList .message-reply{border-left:3px solid var(--tg-accent)!important;background:color-mix(in srgb,var(--tg-accent) 10%,transparent)!important;border-radius:4px 6px 6px 4px!important;padding:4px 8px!important;margin-bottom:5px!important;color:inherit!important;font-size:13px!important;opacity:.92!important}
+#app#app #messageList .message-reply strong{color:var(--tg-accent)!important;font-size:12.5px!important;font-weight:600!important;margin-bottom:2px!important}
+#app#app #messageList .reaction-pill{background:var(--tg-accent-soft)!important;border:1px solid transparent!important;border-radius:12px!important;padding:2px 8px!important;color:var(--tg-text)!important;font-size:12.5px!important;box-shadow:none!important}
+#app#app #messageList .reaction-pill.mine-r{border-color:var(--tg-accent)!important}
+#app#app #messageList .message-more{width:22px!important;min-width:22px!important;height:28px!important;flex:none!important;align-self:flex-end!important;display:grid!important;place-items:center!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:var(--tg-muted)!important;opacity:.35!important;font-size:16px!important;padding:0!important}
+#app#app #messageList .message-more:hover{opacity:.9!important;background:var(--tg-hover)!important}
+#app#app #messageList .mini-avatar{width:28px!important;height:28px!important;font-size:13px!important;border-radius:50%!important;overflow:hidden!important;display:grid!important;place-items:center!important;background:var(--tg-bg-2)!important;box-shadow:none!important;margin-bottom:2px}
+#app#app #messageList .mini-avatar img{width:100%!important;height:100%!important;object-fit:cover!important}
+#app#app #messageList .media{border-radius:10px!important}
+#app#app #messageList .message-bubble .inline-buttons button{border-radius:8px!important;background:var(--tg-accent-soft)!important;color:var(--tg-accent)!important;border:0!important;font-weight:500!important;box-shadow:none!important}
+#app#app #messageList .post-comments{background:var(--tg-accent-soft)!important;color:var(--tg-accent)!important;border:0!important;border-radius:8px!important;font-weight:500!important;box-shadow:none!important}
+#app#app .nx-down{background:var(--tg-panel)!important;color:var(--tg-text)!important;border:1px solid var(--tg-line)!important;box-shadow:0 4px 16px rgba(0,0,0,.25)!important}
+#app#app .nx-down i{background:var(--tg-accent)!important;color:#fff!important}
+
+/* ===== поле ввода ===== */
+#app#app .composer-tools{display:none!important}
+#app#app #chatScreen .composer-area{background:var(--tg-bg)!important;border:0!important;border-top:1px solid var(--tg-line)!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#app#app .composer-row{align-items:flex-end!important;gap:4px!important;background:transparent!important}
+#app#app .composer-row .round,#app#app .composer-row .tg-emoji-btn{width:42px!important;height:42px!important;flex:none!important;display:grid!important;place-items:center!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:var(--tg-muted)!important;padding:0!important;font-size:0!important;line-height:0!important;transition:color .15s ease,background .15s ease!important}
+#app#app .composer-row .round svg,#app#app .composer-row .tg-emoji-btn svg{width:23px!important;height:23px!important;display:block!important}
+#app#app .composer-row .round:hover,#app#app .composer-row .tg-emoji-btn:hover,#app#app .composer-row .tg-emoji-btn.active{color:var(--tg-accent)!important;background:var(--tg-hover)!important}
+#app#app .composer-input{flex:1!important;min-width:0!important;min-height:42px!important;max-height:120px!important;padding:10px 14px!important;border:1.5px solid transparent!important;border-radius:20px!important;background:var(--tg-input)!important;color:var(--tg-text)!important;box-shadow:none!important;font-size:15px!important;line-height:1.35!important;resize:none!important;outline:none!important}
+#app#app .composer-input::placeholder{color:var(--tg-muted)!important;opacity:1!important}
+#app#app .composer-input:focus{border-color:var(--tg-accent)!important;box-shadow:none!important}
+#app#app #chatScreen .send-button{width:44px!important;height:44px!important;flex:none!important;display:grid!important;place-items:center!important;padding:0!important;border:0!important;border-radius:50%!important;background:var(--tg-accent)!important;background-image:none!important;color:#fff!important;box-shadow:none!important;font-size:14px!important;font-weight:700!important;line-height:1!important;transition:transform .16s ease,background .2s ease,opacity .2s ease!important}
+#app#app #chatScreen .send-button svg{width:22px!important;height:22px!important;display:block!important}
+#app#app #chatScreen .send-button:active{transform:scale(.9)!important}
+#app#app #chatScreen .send-button:disabled{opacity:.55!important}
+#app#app .reply-bar{background:var(--tg-bg)!important;border-left:3px solid var(--tg-accent)!important;border-radius:8px!important;color:var(--tg-muted)!important;font-size:13px!important;box-shadow:none!important}
+#app#app .reply-bar button{color:var(--tg-accent)!important;font-size:20px!important}
+#app#app .rec{color:var(--tg-text)!important}
+#app#app .rec b{background:#e53935!important}
+.tg-emoji-panel{position:absolute;right:8px;bottom:calc(100% + 6px);width:min(340px,calc(100% - 16px));max-height:250px;overflow-y:auto;display:none;grid-template-columns:repeat(8,1fr);gap:2px;padding:10px;border-radius:14px;background:var(--tg-panel);border:1px solid var(--tg-line);box-shadow:0 10px 34px rgba(0,0,0,.28);z-index:70}
+.tg-emoji-panel.open{display:grid;animation:tgPanelIn .18s ease both}
+@keyframes tgPanelIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.tg-emoji-panel button{border:0;background:transparent;font-size:22px;line-height:1;padding:6px 0;border-radius:8px;cursor:pointer}
+.tg-emoji-panel button:hover{background:var(--tg-hover)}
+@media(prefers-reduced-motion:reduce){.tg-emoji-panel.open{animation:none}}
+
+/* ===== окна и настройки ===== */
+#app#app .overlay{background:rgba(0,0,0,.4)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#app#app .sheet{background:var(--tg-bg)!important;color:var(--tg-text)!important;border:1px solid var(--tg-line)!important;border-radius:16px!important;box-shadow:0 14px 50px rgba(0,0,0,.3)!important}
+#app#app .sheet h2{color:var(--tg-text)!important;font-size:19px!important;font-weight:600!important;letter-spacing:0!important}
+#app#app .sheet-description{color:var(--tg-muted)!important}
+#app#app .sheet .form-input,#app#app .sheet .nx-input{background:var(--tg-bg-2)!important;color:var(--tg-text)!important;border:1px solid var(--tg-line)!important;border-radius:10px!important;box-shadow:none!important}
+#app#app .sheet .menu-option{color:var(--tg-text)!important}
+#app#app .form-button:not(.secondary),#app#app .nx-btn.light{background:var(--tg-accent)!important;background-image:none!important;color:#fff!important;border:0!important;border-radius:10px!important;box-shadow:none!important;font-weight:600!important}
+#app#app .form-button.secondary{background:var(--tg-accent-soft)!important;background-image:none!important;color:var(--tg-accent)!important;border:0!important;border-radius:10px!important;box-shadow:none!important;font-weight:600!important}
+#app#app .nx-title{color:var(--tg-text)!important}
+#app#app #nxSettings .nx-card{background:var(--tg-bg)!important;border:1px solid var(--tg-line)!important;border-radius:12px!important;box-shadow:none!important;color:var(--tg-text)!important}
+#app#app #nxSettings .nx-card h3{color:var(--tg-muted)!important;font-size:12.5px!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important}
+#app#app #nxSettings .nx-input{background:var(--tg-bg-2)!important;color:var(--tg-text)!important;border:1px solid var(--tg-line)!important;border-radius:10px!important;box-shadow:none!important}
+#app#app #nxSettings .nx-btn{background:var(--tg-accent-soft)!important;color:var(--tg-accent)!important;border:0!important;border-radius:10px!important;box-shadow:none!important}
+#app#app #nxSettings .nx-btn.danger{color:#e53935!important;background:rgba(229,57,53,.1)!important}
+#app#app #nxTabAction .nx-btn{background:var(--tg-accent-soft)!important;color:var(--tg-accent)!important;border:0!important;border-radius:10px!important;box-shadow:none!important}
+
+/* ===== боковое меню ===== */
+.tg-sidebar{position:fixed;inset:0;z-index:300;visibility:hidden;pointer-events:none}
+.tg-sidebar.open{visibility:visible;pointer-events:auto}
+.tg-sb-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.42);opacity:0;transition:opacity .24s ease}
+.tg-sidebar.open .tg-sb-backdrop{opacity:1}
+.tg-sb-panel{position:absolute;left:0;top:0;bottom:0;width:min(320px,84vw);display:flex;flex-direction:column;background:var(--tg-panel);color:var(--tg-text);box-shadow:2px 0 24px rgba(0,0,0,.28);transform:translateX(-102%);transition:transform .28s cubic-bezier(.22,.8,.2,1);padding-top:env(safe-area-inset-top,0px);overflow:hidden}
+.tg-sidebar.open .tg-sb-panel{transform:none}
+.tg-sb-profile{display:flex;align-items:center;gap:12px;padding:20px 16px 16px;border-bottom:1px solid var(--tg-line);flex:none}
+.tg-sb-avatar{width:56px;height:56px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--tg-bg-2);color:#fff;font-size:22px}
+.tg-sb-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.tg-sb-avatar .tg-avatar-init{font-size:22px}
+.tg-sb-who{flex:1;min-width:0}
+.tg-sb-who b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-sb-who small{display:block;margin-top:2px;font-size:13px;color:var(--tg-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-sb-nav{padding:8px 0;overflow-y:auto;flex:1;min-height:0}
+.tg-sb-item{display:flex;align-items:center;gap:18px;width:100%;padding:12px 18px;border:0;background:transparent;color:var(--tg-text);font-size:15px;font-weight:500;text-align:left;cursor:pointer;transition:background .15s ease}
+.tg-sb-item:hover,.tg-sb-item:active{background:var(--tg-hover)}
+.tg-sb-item svg{width:22px;height:22px;flex:none;color:var(--tg-muted)}
+.tg-sb-item span{flex:1;min-width:0}
+.tg-sb-item[hidden]{display:none}
+.tg-sb-sep{height:1px;margin:8px 0;background:var(--tg-line)}
+.tg-sb-theme{padding:10px 16px 12px}
+.tg-sb-theme-lbl{display:flex;align-items:center;gap:18px;padding:2px 2px;margin-bottom:10px;font-size:15px;font-weight:500}
+.tg-sb-theme-lbl svg{width:22px;height:22px;color:var(--tg-muted)}
+.tg-theme-seg{display:flex;gap:4px;padding:3px;border-radius:10px;background:var(--tg-bg-2)}
+.tg-theme-seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 4px;border:0;border-radius:8px;background:transparent;color:var(--tg-muted);font-size:13px;font-weight:500;cursor:pointer;transition:background .18s ease,color .18s ease}
+.tg-theme-seg button svg{width:16px;height:16px}
+.tg-theme-seg button.on{background:var(--tg-accent);color:#fff}
+.tg-theme-seg button.on svg{color:#fff}
+.tg-sb-foot{flex:none;padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--tg-line);font-size:12px;color:var(--tg-muted)}
+@media(prefers-reduced-motion:reduce){.tg-sb-panel,.tg-sb-backdrop{transition:none}}
+</style>
+<script id="tgUI">
+(()=>{
+"use strict";
+const $tg=id=>document.getElementById(id);
+const root=document.documentElement;
+try{if(!localStorage.getItem("xs_theme"))localStorage.setItem("xs_theme","light")}catch(e){}
+const tgLight=()=>{try{return (localStorage.getItem("xs_theme")||"light")==="light"}catch(e){return true}};
+
+/* ---------- иконки (SVG, без эмодзи) ---------- */
+const svg=(body,size=22)=>`<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const TG_ICON={
+  menu:svg('<path d="M4 6h16M4 12h16M4 18h16"/>'),
+  search:svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
+  pin:svg('<path d="M9 4h6l-1 6 3 3v2H7v-2l3-3-1-6z"/><path d="M12 15v6"/>',13),
+  lock:svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',13),
+  block:svg('<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',13),
+  clip:svg('<path d="M20.5 11.5l-8.2 8.2a5.2 5.2 0 0 1-7.4-7.4l8.6-8.6a3.5 3.5 0 0 1 5 5l-8.4 8.4a1.8 1.8 0 0 1-2.5-2.5l7.7-7.7"/>',23),
+  smile:svg('<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.9 1.4 2.1 2.1 3.5 2.1s2.6-.7 3.5-2.1"/><circle cx="9" cy="9.5" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="9.5" r=".9" fill="currentColor" stroke="none"/>',23),
+  send:`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3.4 20.2 21 12 3.4 3.8l-.1 6.3L15 12 3.3 13.9z"/></svg>`,
+  mic:svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/><path d="M9 21h6"/>',22),
+  sun:svg('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',16),
+  moon:svg('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',16),
+  user:svg('<circle cx="12" cy="8" r="4"/><path d="M4.5 20c.6-3.7 3.7-6 7.5-6s6.9 2.3 7.5 6"/>'),
+  contacts:svg('<path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z"/>'),
+  create:svg('<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>'),
+  group:svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.3c2.5.2 4 2 4 4.7"/>'),
+  bot:svg('<rect x="4" y="8" width="16" height="11" rx="3.5"/><path d="M12 8V4.8"/><circle cx="12" cy="3.7" r="1"/><circle cx="9" cy="13" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1.1" fill="currentColor" stroke="none"/>'),
+  settings:svg('<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>'),
+  info:svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/>'),
+  logout:svg('<path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/>'),
+  shield:svg('<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3z"/>'),
+  sparkle:svg('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/>'),
+  fire:svg('<path d="M12 3c3 4 6 6.2 6 10a6 6 0 0 1-12 0c0-2 1-3.4 2.2-4.7.6 1 1.3 1.7 2 1.7.5-2.6.5-4.6 1.8-7z"/>'),
+  confetti:svg('<path d="M4 20l5-12 7 7-12 5z"/><path d="M14 4l1 2M19 6l-1 2M17 11h2M11 3l-1 2"/>'),
+  spoiler:svg('<path d="M3 3l18 18"/><path d="M10.6 10.6A2 2 0 0 0 13.4 13.4"/><path d="M9.9 5.2A9.8 9.8 0 0 1 12 5c5 0 8.5 4 9.5 7-.4 1.2-1.3 2.7-2.6 3.9M6.4 6.7C4.6 8 3.3 9.8 2.5 12c1 3 4.5 7 9.5 7 1.5 0 2.9-.3 4.1-.9"/>'),
+  aa:`<span style="font:600 13px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif">Aa</span>`
+};
+const TG_TICK_SINGLE='<svg viewBox="0 0 16 11" width="16" height="11" aria-hidden="true"><path d="M1.5 5.7l3.2 3.2 6.6-7.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const TG_TICK_DOUBLE='<svg viewBox="0 0 18 11" width="18" height="11" aria-hidden="true"><path d="M1.5 5.7l3.1 3.1 6.3-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.6 5.7l3.1 3.1 6.3-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const TG_TICK_CLOCK='<svg viewBox="0 0 14 14" width="12" height="12" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7 3.8V7l2.2 1.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+
+/* ---------- тема (светлая по умолчанию) ---------- */
+window.tgSyncThemeUI=function(){
+  const light=tgLight();
+  document.querySelectorAll(".tg-theme-seg button").forEach(b=>b.classList.toggle("on",b.dataset.theme===(light?"light":"dark")));
+};
+const tgBaseApply=window.applyTheme;
+window.applyTheme=function(){
+  tgBaseApply.apply(this,arguments);
+  const light=tgLight();
+  try{
+    if(!localStorage.getItem("xs_accent")){
+      root.style.setProperty("--green",light?"#3390ec":"#5288c1");
+      root.style.setProperty("--on-accent","#ffffff");
+    }
+  }catch(e){}
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.content=light?"#ffffff":"#17212b");
+  window.tgSyncThemeUI();
+};
+/* ---------- аватары: инициалы и цветные кружки ---------- */
+const TG_AV_COLORS=["#e17076","#7bc862","#65aadd","#a695e7","#ee7aae","#6ec9cb","#faa774","#e5a44c","#5ca8e6","#d977c9","#58b5a8","#e2866a"];
+function tgInitials(name){
+  const s=String(name||"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+  if(!s)return "N";
+  const p=s.split(/\s+/);
+  return (p.length>1?p[0][0]+p[1][0]:s.slice(0,2)).toUpperCase();
+}
+function tgAvatarColor(seed){
+  let h=0;const s=String(seed||"N");for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
+  return TG_AV_COLORS[h%TG_AV_COLORS.length];
+}
+const tgInitialsHTML=(name,seed)=>`<span class="tg-avatar-init" style="background:${tgAvatarColor(seed||name)}">${esc(tgInitials(name))}</span>`;
+
+/* ---------- список чатов ---------- */
+const tgBaseChatHTML=window.nxChatHTML;
+window.nxChatHTML=function(chat){
+  let h=tgBaseChatHTML(chat);
+  if(!chat.avatar_path){
+    const title=chat.title||chat.username||"Чат";
+    const inits=esc(tgInitials(title));
+    h=h.replace(/<div class="avatar-inner"[^>]*>[\s\S]*?<\/div>/,`<div class="avatar-inner tg-avatar-init" style="background:${tgAvatarColor(title||chat.id)}">${inits}</div>`);
+  }
+  h=h.replace(/📌/g,TG_ICON.pin);
+  h=h.replace(/🔒 /g,`<span class="tg-inline-ic">${TG_ICON.lock}</span> `);
+  h=h.replace(/🚫 /g,`<span class="tg-inline-ic">${TG_ICON.block}</span> `);
+  h=h.replace(/📷 /g,"").replace(/🎬 /g,"").replace(/🎤 /g,"");
+  return h;
+};
+
+/* ---------- шапка чата: аватар-инициалы и статус «был(а) недавно» ---------- */
+function tgDecorChatHeader(){
+  if(typeof activeChat==="undefined"||!activeChat)return;
+  const c=activeChat,av=$tg("chatAvatar");
+  if(c.type==="private"&&!c.title){
+    const local=(typeof chats!=="undefined"&&chats.find(x=>x.id===c.id))||null;
+    const peer=c.peer&&(typeof people!=="undefined"?people[c.peer]:null);
+    const name=(local&&local.title)||(peer&&(peer.display_name||peer.username))||c.username;
+    if(name){c.title=name;const nEl=$tg("chatTitle")?.querySelector(".name");if(nEl)nEl.textContent=name}
+  }
+  const displayTitle=c.title||c.username||"Чат";
+  if(av&&!c.avatar_path){
+    av.innerHTML=`<span class="tg-avatar-init" style="background:${tgAvatarColor(displayTitle||c.id)}">${esc(tgInitials(displayTitle))}</span>`;
+  }
+  const sub=$tg("chatSubtitle");
+  if(sub&&c.type==="private"){
+    if(sub.querySelector(".typing")||sub.textContent.includes("печатает"))return;
+    const status="был(а) недавно",e2=sub.querySelector(".e2ee");
+    if(e2)sub.innerHTML=e2.outerHTML+" "+esc(status);
+    else sub.textContent=status;
+  }
+}
+const tgBaseUpdateSubtitle=window.updateSubtitle;
+if(typeof tgBaseUpdateSubtitle==="function"){
+  window.updateSubtitle=function(){tgBaseUpdateSubtitle.apply(this,arguments);tgDecorChatHeader()};
+}
+const tgBaseRefresh=window.refreshChatState;
+if(typeof tgBaseRefresh==="function"){
+  window.refreshChatState=async function(){const r=await tgBaseRefresh.apply(this,arguments);tgDecorChatHeader();return r};
+}
+const tgBaseOpenChat=window.openChat;
+if(typeof tgBaseOpenChat==="function"){
+  window.openChat=async function(){const r=await tgBaseOpenChat.apply(this,arguments);setTimeout(()=>{tgSyncComposer();tgDecorChatHeader();tgCloseSidebar()},0);return r};
+}
+
+/* ---------- галочки: отправляется / доставлено / прочитано ---------- */
+window.tick=function(m){
+  if(typeof me==="undefined"||!me||m.sender_id!==me.id)return "";
+  if(m.sending)return '<span class="tick sending" title="Отправляется">'+TG_TICK_CLOCK+'</span>';
+  if(m.status==="read")return '<span class="tick read" title="Прочитано">'+TG_TICK_DOUBLE+'</span>';
+  return '<span class="tick" title="Доставлено">'+TG_TICK_SINGLE+'</span>';
+};
+
+/* ---------- поле ввода: скрепка, эмодзи, отправка/микрофон ---------- */
+function tgSyncComposer(){
+  const b=document.querySelector("#composerArea .send-button");if(!b)return;
+  if(b.disabled)return;
+  let cooling=false;try{cooling=!!cooldownTimer}catch(e){}
+  if(cooling)return;
+  const inp=$tg("messageInput"),has=!!(inp&&inp.value.trim()),mode=has?"send":"mic";
+  if(b.dataset.mode===mode)return;
+  b.dataset.mode=mode;
+  b.innerHTML=has?TG_ICON.send:TG_ICON.mic;
+  b.setAttribute("aria-label",has?"Отправить":"Записать голосовое");
+  b.title=has?"Отправить":"Голосовое сообщение";
+}
+window.tgSendOrMic=function(){
+  const inp=$tg("messageInput");
+  if(inp&&inp.value.trim())return sendMessage();
+  return startRecording();
+};
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="messageInput")tgSyncComposer()});
+setInterval(tgSyncComposer,250);
+const tgBaseStop=window.stopCooldown;
+if(typeof tgBaseStop==="function"){
+  window.stopCooldown=function(){tgBaseStop.apply(this,arguments);const b=document.querySelector("#composerArea .send-button");if(b)b.dataset.mode="";tgSyncComposer()};
+}
+(()=>{
+  const sb=$tg("tgSendBtn");
+  if(sb){sb.onclick=window.tgSendOrMic;tgSyncComposer()}
+  const row=document.querySelector("#composerArea .composer-row");
+  const clip=row&&row.querySelector(".round");
+  if(clip){clip.innerHTML=TG_ICON.clip;clip.classList.add("tg-clip");clip.setAttribute("aria-label","Прикрепить файл");clip.title="Прикрепить"}
+  const eb=$tg("tgEmojiBtn");if(eb)eb.innerHTML=TG_ICON.smile;
+})();
+
+/* ---------- панель эмодзи ---------- */
+const TG_EMOJIS=["😀","😃","😄","😁","😅","😂","🤣","😊","😇","🙂","😉","😍","🥰","😘","😜","😎","🤔","🤗","🥳","😢","😭","😡","👍","👎","👌","🙏","👏","💪","❤️","🔥","✨","🎉","😴","🤝","👋","💯","✅","❌","⭐","💬","📷","🎵","🎁","☕","🌙","☀️","😌","🤩"];
+let tgEmojiPanel=null;
+function tgInsertText(t){
+  const inp=$tg("messageInput");if(!inp)return;
+  const start=inp.selectionStart??inp.value.length,end=inp.selectionEnd??inp.value.length;
+  inp.value=inp.value.slice(0,start)+t+inp.value.slice(end);
+  const pos=start+t.length;
+  inp.focus();try{inp.setSelectionRange(pos,pos)}catch(e){}
+  inp.dispatchEvent(new Event("input",{bubbles:true}));
+  tgSyncComposer();
+}
+window.tgToggleEmoji=function(){
+  const comp=$tg("composerArea");if(!comp)return;
+  if(!tgEmojiPanel){
+    tgEmojiPanel=document.createElement("div");tgEmojiPanel.id="tgEmojiPanel";tgEmojiPanel.className="tg-emoji-panel";
+    tgEmojiPanel.innerHTML=TG_EMOJIS.map(e=>`<button type="button" data-e="${e}">${e}</button>`).join("");
+    tgEmojiPanel.addEventListener("click",ev=>{const b=ev.target.closest("button[data-e]");if(b)tgInsertText(b.dataset.e)});
+    comp.appendChild(tgEmojiPanel);
+  }
+  const open=tgEmojiPanel.classList.toggle("open");
+  $tg("tgEmojiBtn")?.classList.toggle("active",open);
+};
+document.addEventListener("click",e=>{
+  if(!tgEmojiPanel||!tgEmojiPanel.classList.contains("open"))return;
+  if(e.target.closest("#tgEmojiPanel,#tgEmojiBtn"))return;
+  tgEmojiPanel.classList.remove("open");$tg("tgEmojiBtn")?.classList.remove("active");
+});
+
+/* ---------- эффекты и стилизация: доступ через меню вложений ---------- */
+window.tgOpenEffects=function(){
+  showOverlay(`<h2>Стиль и эффекты</h2>
+    <p class="sheet-description">Выделите текст, чтобы стилизовать буквы. Эффект применится к следующему сообщению.</p>
+    <div class="attach-menu">
+      <button type="button" class="menu-option" onclick="closeOverlay();stylize()"><span class="am-icon">${TG_ICON.aa}</span><span>Стилизовать текст</span></button>
+      <button type="button" class="menu-option" onclick="tgEffect('fire')"><span class="am-icon">${TG_ICON.fire}</span><span>Огонь</span></button>
+      <button type="button" class="menu-option" onclick="tgEffect('confetti')"><span class="am-icon">${TG_ICON.confetti}</span><span>Конфетти</span></button>
+      <button type="button" class="menu-option" onclick="tgEffect('spoiler')"><span class="am-icon">${TG_ICON.spoiler}</span><span>Спойлер</span></button>
+    </div>
+    <button type="button" class="form-button secondary" onclick="closeOverlay()">Закрыть</button>`);
+};
+window.tgEffect=function(e){
+  closeOverlay();chooseEffect(e);
+  let on=false;try{on=typeof selectedEffect!=="undefined"&&!!selectedEffect}catch(err){}
+  const name={fire:"Огонь",confetti:"Конфетти",spoiler:"Спойлер"}[e]||"";
+  toast(on?"Эффект: "+name:"Эффект выключен");
+};
+const tgBaseAttach=window.openAttachmentMenu;
+if(typeof tgBaseAttach==="function"){
+  window.openAttachmentMenu=function(){
+    tgBaseAttach.apply(this,arguments);
+    const box=document.querySelector("#overlay .attach-menu");
+    if(box&&!box.querySelector(".tg-attach-effects")){
+      const btn=document.createElement("button");
+      btn.type="button";btn.className="menu-option tg-attach-effects";
+      btn.innerHTML=`<span class="am-icon">${TG_ICON.sparkle}</span><span>Эффекты и стиль текста</span>`;
+      btn.onclick=()=>{closeOverlay();setTimeout(window.tgOpenEffects,80)};
+      box.appendChild(btn);
+    }
+  };
+}
+
+/* ---------- боковое меню (Telegram-шторка) ---------- */
+function tgSidebarHTML(){
+  const item=(act,icon,label,id="")=>`<button type="button" class="tg-sb-item"${id?` id="${id}"`:""} onclick="tgSidebarAction('${act}')">${icon}<span>${label}</span></button>`;
+  return `<div class="tg-sidebar" id="tgSidebar" aria-hidden="true">
+    <div class="tg-sb-backdrop" onclick="tgCloseSidebar()"></div>
+    <aside class="tg-sb-panel" role="dialog" aria-label="Меню">
+      <div class="tg-sb-profile">
+        <div class="tg-sb-avatar" id="tgSbAvatar"></div>
+        <div class="tg-sb-who"><b id="tgSbName">NEXUS chat</b><small id="tgSbUser"></small></div>
+      </div>
+      <nav class="tg-sb-nav">
+        ${item("profile",TG_ICON.user,"Мой профиль")}
+        ${item("search",TG_ICON.search,"Поиск")}
+        ${item("create",TG_ICON.create,"Создать группу или канал")}
+        ${item("contacts",TG_ICON.contacts,"Контакты")}
+        ${item("bots",TG_ICON.bot,"Боты и Bot Studio")}
+        <div class="tg-sb-sep"></div>
+        ${item("settings",TG_ICON.settings,"Настройки")}
+        <div class="tg-sb-theme">
+          <div class="tg-sb-theme-lbl">${TG_ICON.sun}<span>Тема</span></div>
+          <div class="tg-theme-seg" role="group" aria-label="Тема оформления">
+            <button type="button" data-theme="light" onclick="tgSetTheme('light')">${TG_ICON.sun}<span>Светлая</span></button>
+            <button type="button" data-theme="dark" onclick="tgSetTheme('dark')">${TG_ICON.moon}<span>Тёмная</span></button>
+          </div>
+        </div>
+        <div class="tg-sb-sep"></div>
+        ${item("about",TG_ICON.info,"О приложении")}
+        ${item("admin",TG_ICON.shield,"Админ-панель","tgSbAdmin")}
+        ${item("logout",TG_ICON.logout,"Выйти из аккаунта")}
+      </nav>
+      <div class="tg-sb-foot">NEXUS chat · v2.8.0</div>
+    </aside>
+  </div>`;
+}
+function tgFillSidebar(){
+  const av=$tg("tgSbAvatar"),nm=$tg("tgSbName"),un=$tg("tgSbUser");
+  if(!av||!nm||!un)return;
+  let profile=null;try{profile=typeof me!=="undefined"?me:null}catch(e){}
+  if(profile){
+    if(profile.avatar_path){
+      av.innerHTML=`<img src="${esc(mediaUrl(profile.avatar_path))}" alt="">`;
+    }else{
+      av.innerHTML=tgInitialsHTML(profile.display_name||profile.username||"N",profile.display_name||profile.username||profile.id);
+    }
+    nm.textContent=profile.display_name||profile.username||"Профиль";
+    un.textContent="@"+(profile.username||"");
+  }else{
+    av.innerHTML=`<span class="tg-avatar-init" style="background:#3390ec">N</span>`;
+    nm.textContent="NEXUS chat";un.textContent="Войдите в аккаунт";
+  }
+  const adm=$tg("tgSbAdmin");
+  if(adm){
+    let isAdm=false;
+    try{isAdm=!!(profile&&(profile.is_nx_admin||window.n7?.state?.me?.admin))}catch(e){}
+    adm.hidden=!isAdm;
+  }
+  window.tgSyncThemeUI();
+}
+window.tgOpenSidebar=function(){
+  tgFillSidebar();
+  const sb=$tg("tgSidebar");if(!sb)return;
+  sb.classList.add("open");sb.setAttribute("aria-hidden","false");
+};
+window.tgCloseSidebar=function(){
+  const sb=$tg("tgSidebar");if(!sb)return;
+  sb.classList.remove("open");sb.setAttribute("aria-hidden","true");
+};
+window.tgSidebarAction=function(act){
+  window.tgCloseSidebar();
+  setTimeout(()=>{
+    try{
+      if(act==="profile")showProfile();
+      else if(act==="search")openSearch();
+      else if(act==="create")createMenu();
+      else if(act==="contacts")navigate("contacts");
+      else if(act==="settings")navigate("settings");
+      else if(act==="bots")openBotStudio();
+      else if(act==="about")openSecurity();
+      else if(act==="admin")location.href="admin.html";
+      else if(act==="logout")logout();
+    }catch(e){console.warn("tgSidebarAction",e)}
+  },180);
+};
+window.tgSetTheme=function(t){
+  try{setTheme(t)}catch(e){}
+  window.tgSyncThemeUI();
+  setTimeout(()=>{tgDecorChatHeader();},0);
+};
+addEventListener("keydown",e=>{if(e.key==="Escape")window.tgCloseSidebar()});
+
+/* ---------- монтируем шторку и применяем тему ---------- */
+if(!$tg("tgSidebar"))document.body.insertAdjacentHTML("beforeend",tgSidebarHTML());
+window.tgSyncThemeUI();
+try{window.applyTheme()}catch(e){}
+
+/* обёртка setTheme: сохраняем штатное поведение и обновляем шторку */
+if(typeof window.setTheme==="function"&&!window.__tgSetWrapped){
+  window.__tgSetWrapped=true;
+  const tgPrevSetTheme=window.setTheme;
+  window.setTheme=function(t){
+    const r=tgPrevSetTheme.apply(this,arguments);
+    window.tgSyncThemeUI();
+    return r;
+  };
+}
+})();
+</script>
