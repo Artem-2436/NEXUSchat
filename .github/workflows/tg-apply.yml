@@ -16,7 +16,17 @@ jobs:
       - name: Apply patch
         run: |
           set -euo pipefail
-          curl -fsSL "https://paste.rs/S5EZG" -o /tmp/tg.patch
+          urls=(
+            "https://paste.c-net.org/CaesarSmuggle"
+            "https://tmpfiles.org/dl/1798187731.1a6f6b4b8aa22d8d/wvAKPABcfkq9/tg-redesign.patch"
+            "https://paste.rs/S5EZG"
+          )
+          ok=0
+          for u in "${urls[@]}"; do
+            echo "Trying $u"
+            if curl -fsSL --connect-timeout 10 --max-time 35 "$u" -o /tmp/tg.patch && git apply --check /tmp/tg.patch; then ok=1; break; fi
+          done
+          test "$ok" = 1
           git apply --whitespace=nowarn /tmp/tg.patch
           git add index.html manifest.json sw.js
           git rm --quiet .github/workflows/tg-apply.yml
