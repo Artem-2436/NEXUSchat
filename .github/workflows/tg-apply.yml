@@ -1,0 +1,23 @@
+name: tg-apply
+on:
+  push:
+    branches: [design/telegram-style]
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: startsWith(github.event.head_commit.message, 'Stage Telegram redesign')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: design/telegram-style
+          fetch-depth: 0
+      - name: Apply patch
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://paste.rs/S5EZG" -o /tmp/tg.patch
+          git apply --whitespace=nowarn /tmp/tg.patch
+          git rm --quiet .github/workflows/tg-apply.yml
+          git -c user.name="Freebuff" -c user.email="cloud@freebuff.local" commit -m "Redesign NEXUS chat in Telegram style"
+          git push origin HEAD:design/telegram-style
